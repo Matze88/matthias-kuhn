@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Private WordPress- und Search-Console-Exporte
+*.xml
+*.zip
+*.sql
+*.sql.gz
+*.csv
+upload/
+uploads/
+backup*/
+private/
