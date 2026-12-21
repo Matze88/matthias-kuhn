@@ -1,0 +1,27 @@
+{
+  "name": "matthias-kuhn",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "audit": "node scripts/audit-site.mjs",
+    "verify": "npm run check && npm run build && npm run audit"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
+    "astro": "^7.5.2",
+    "fflate": "^0.8.4",
+    "parse5": "^8.1.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "typescript": "^5.9.2"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}

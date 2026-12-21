@@ -17,3 +17,7 @@ upload/
 uploads/
 backup*/
 private/
+
+!media/*.zip
+public/fotos/
+__pycache__/

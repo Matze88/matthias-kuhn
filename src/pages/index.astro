@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+<BaseLayout title={site.defaultTitle} description={site.description}>
+  <section class="hero">
+    <div class="container hero__inner">
+      <p class="eyebrow">Astro Starter</p>
+      <h1>{site.name}</h1>
+      <p class="hero__lead">Replace this starter content with the supplied, approved HTML/CSS/JS design.</p>
+    </div>
+  </section>
+</BaseLayout>

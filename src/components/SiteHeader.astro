@@ -1,0 +1,22 @@
+---
+import { site } from '../data/site';
+
+const currentPath = Astro.url.pathname;
+const isCurrent = (href: string) => href === '/'
+  ? currentPath === '/'
+  : currentPath.startsWith(href);
+---
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-brand" href="/" aria-label={`${site.name} Startseite`}>{site.name}</a>
+    <nav aria-label="Hauptnavigation">
+      <ul class="site-nav">
+        {site.navigation.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>

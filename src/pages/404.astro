@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Seite nicht gefunden"
+  description="Die angeforderte Seite wurde nicht gefunden."
+  canonical="/404.html"
+  noindex={true}
+>
+  <section class="error-page">
+    <div class="container error-page__inner">
+      <p class="eyebrow">Fehler 404</p>
+      <h1>Seite nicht gefunden</h1>
+      <p>Die angeforderte Seite ist nicht vorhanden.</p>
+      <a class="button" href="/">Zur Startseite</a>
+    </div>
+  </section>
+</BaseLayout>

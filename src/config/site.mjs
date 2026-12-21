@@ -1,0 +1,45 @@
+export const siteConfig = {
+  name: 'Matthias Kuhn',
+  url: 'https://matthias-kuhn.at',
+  language: 'de',
+  locale: 'de_AT',
+  defaultTitle: 'Matthias Kuhn',
+  titleTemplate: '%s | Matthias Kuhn',
+  description: 'Replace this description with a verified summary of the website.',
+  themeColor: '#ffffff',
+  images: {
+    defaultOg: '',
+  },
+  entity: {
+    type: 'Organization',
+    name: 'Matthias Kuhn',
+    legalName: '',
+    description: '',
+    logo: '',
+    email: '',
+    telephone: '',
+    foundingDate: '',
+    sameAs: [],
+    areaServed: [],
+    address: null,
+  },
+  navigation: [
+    { href: '/', label: 'Startseite' },
+  ],
+  indexing: {
+    excludeFromSitemap: ['/404.html', '/admin/', '/danke/'],
+  },
+  security: {
+    externalResourceOrigins: [],
+  },
+  features: {
+    blog: false,
+    rss: false,
+    llmsTxt: false,
+    indexNow: false,
+    cms: 'none',
+    tracking: 'none',
+    consent: false,
+    contactForm: 'none',
+  },
+};

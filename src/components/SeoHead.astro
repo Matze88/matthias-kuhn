@@ -1,0 +1,98 @@
+---
+import { site } from '../data/site';
+import type { StructuredData } from '../lib/seo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  structuredData?: StructuredData | readonly StructuredData[];
+}
+
+const {
+  title = site.defaultTitle,
+  description = site.description,
+  canonical = Astro.url.pathname,
+  image = site.images.defaultOg,
+  imageAlt = title,
+  type = 'website',
+  noindex = false,
+  structuredData,
+} = Astro.props;
+
+const baseUrl = Astro.site ?? new URL(site.url);
+const canonicalUrl = new URL(canonical, baseUrl);
+const imageUrl = image ? new URL(image, baseUrl) : null;
+const resolvedTitle = title === site.defaultTitle
+  ? title
+  : site.titleTemplate.replace('%s', title);
+
+const compact = (value: Record<string, unknown>) => Object.fromEntries(
+  Object.entries(value).filter(([, item]) => item !== '' && item !== undefined && item !== null),
+);
+
+const websiteSchema: StructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${site.url}/#website`,
+  name: site.name,
+  url: site.url,
+  publisher: { '@id': `${site.url}/#organization` },
+};
+
+const organizationSchema: StructuredData = compact({
+  '@context': 'https://schema.org',
+  '@type': site.entity.type,
+  '@id': `${site.url}/#organization`,
+  name: site.entity.name,
+  legalName: site.entity.legalName,
+  url: site.url,
+  description: site.entity.description,
+  logo: site.entity.logo ? new URL(site.entity.logo, baseUrl).toString() : undefined,
+  email: site.entity.email,
+  telephone: site.entity.telephone,
+  foundingDate: site.entity.foundingDate,
+  sameAs: site.entity.sameAs.length ? site.entity.sameAs : undefined,
+  areaServed: site.entity.areaServed.length ? site.entity.areaServed : undefined,
+  address: site.entity.address ?? undefined,
+});
+
+const additionalSchemas = !structuredData
+  ? []
+  : Array.isArray(structuredData)
+    ? structuredData
+    : [structuredData];
+const schemas = [websiteSchema, organizationSchema, ...additionalSchemas];
+
+const serializeJsonLd = (schema: StructuredData) => JSON.stringify(schema)
+  .replaceAll('<', '\\u003c')
+  .replaceAll('>', '\\u003e')
+  .replaceAll('&', '\\u0026');
+---
+<title>{resolvedTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:locale" content={site.locale} />
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={resolvedTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+{imageUrl && <meta property="og:image" content={imageUrl} />}
+{imageUrl && <meta property="og:image:alt" content={imageAlt} />}
+<meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={resolvedTitle} />
+<meta name="twitter:description" content={description} />
+{imageUrl && <meta name="twitter:image" content={imageUrl} />}
+{imageUrl && <meta name="twitter:image:alt" content={imageAlt} />}
+<meta name="theme-color" content={site.themeColor} />
+
+{schemas.map((schema) => (
+  <script type="application/ld+json" is:inline set:html={serializeJsonLd(schema)} />
+))}

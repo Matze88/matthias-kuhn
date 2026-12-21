@@ -1,0 +1,15 @@
+---
+import { site } from '../data/site';
+---
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <p>© {new Date().getFullYear()} {site.name}</p>
+    {site.entity.sameAs.length > 0 && (
+      <ul class="site-footer__profiles" aria-label="Profile">
+        {site.entity.sameAs.map((href) => (
+          <li><a href={href} target="_blank" rel="noopener noreferrer">{new URL(href).hostname}</a></li>
+        ))}
+      </ul>
+    )}
+  </div>
+</footer>
