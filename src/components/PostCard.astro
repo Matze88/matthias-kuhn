@@ -1,0 +1,20 @@
+---
+import Bookmark from './Bookmark.astro';
+import Icon from './Icon.astro';
+import {card, type Entry} from '../lib/journal';
+interface Props {entry:Entry;i:number}
+const {entry,i}=Astro.props;
+const s=card(entry);
+---
+<article class="post" data-reveal style={'--delay:'+i%3*65+'ms'}>
+  <a href={s.url}>
+    <div class="picture">
+      {s.image?<img src={s.image} alt="" width="620" height="370" loading="lazy" />:<span class="text-cover"><Icon name="mountain"/>{s.cat}</span>}
+      {s.id==='pitz'&&<small class="credit">Foto · Tourismusverband Pitztal</small>}
+    </div>
+    <p class="post-meta">{s.cat}<span>·</span><time datetime={entry.date.slice(0,10)}>{s.date}</time></p>
+    <h3>{s.title}</h3>
+    <p class="desc">{s.desc}</p>
+  </a>
+  <Bookmark id={s.id} title={s.title}/>
+</article>

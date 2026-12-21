@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+import {slides,collections,picture} from '../data/tours.js';
+import Bookmark from './Bookmark.astro';
+import Underline from './Underline.astro';
+interface Props {path:(id:string)=>string}
+const {path}=Astro.props;
+---
+<section id="start" class="hero" aria-roledescription="Karussell" aria-label="Ausgewählte Geschichten">
+  <div class="backdrop" aria-hidden="true"><div class="frame photo0 active"><img src="/design/lake.jpeg" width="1920" height="1080" fetchpriority="high" alt=""></div><div class="frame photo1"><img src="/design/5.webp" width="1280" height="853" alt=""></div><div class="frame photo2"><img src="/design/ski.webp" width="1800" height="1350" alt=""></div></div>
+  <div class="wrap hero-inside">
+   <div class="hero-copy" aria-live="polite" aria-atomic="true">
+     {slides.map((slide,i)=>(
+       <div class="feature" hidden={i!==0}>
+         <div class="eyebrow"><Icon name={slide.icon}/> {slide.type}<b class="sep"></b>{slide.where}</div>
+         <div class="headline" role={i?'heading':undefined} aria-level={i?'2':undefined}>
+           {i===0 ? <h1>{slide.title}<br/>{slide.prefix+' '}<span>{slide.word}<Underline/></span><span class="stop">.</span></h1>
+             : <div class="hero-title">{slide.title}<br/><span>{slide.word}<Underline/></span><span class="stop">.</span></div>}
+         </div>
+         <div class="facts">{slide.info.map(([icon,t])=><span><Icon name={icon}/>{t}</span>)}</div>
+         <div class="hero-call"><a class="btn light" href={path(slide.id)}>{slide.cta}<Icon name="right"/></a><Bookmark id={slide.id} title={slide.word} glass/></div>
+       </div>
+     ))}
+   </div>
+   <button class="place" aria-label="Früh am See – Bilder der Tour ansehen" aria-haspopup="dialog"><span>Früh am See</span>
+     <svg viewBox="0 0 96 64" aria-hidden="true"><path pathLength="1" d="M92 3C92 24 72 49 53 33C30 10 91 8 61 39C45 56 24 57 5 54M18 45Q14 50 4 54Q14 57 19 62"/></svg>
+     <b></b>
+   </button>
+   <div class="hero-foot">
+    <div class="slides">
+     <button class="ico glass" id="prev" aria-label="Vorige Geschichte"><Icon name="left"/></button>
+     <button class="ico glass" id="next" aria-label="Nächste Geschichte"><Icon name="right"/></button>
+     <div class="counter"><strong>01</strong><span><b></b></span>03</div>
+    </div>
+    <button class="film" aria-haspopup="dialog" aria-label="Bildergalerie öffnen">
+       <span class="film-stack">{collections.muenchen.slice(1,4).map(([key])=><img src={picture(key)} width="53" height="39" alt="" />)}</span>5 Fotos <Icon name="expand"/>
+    </button>
+   </div>
+  </div>
+ </section>

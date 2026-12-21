@@ -1,0 +1,22 @@
+---
+import { entries,archives,pagePath,related,type Archive,type Entry } from '../lib/journal';
+import Article from '../components/Article.astro';
+import ArchiveView from '../components/ArchiveView.astro';
+
+export async function getStaticPaths() {
+  const data = await entries();
+  const posts = data.filter(e=>e.kind==='post');
+  return [
+    ...data.filter(e=>!['/','/news/'].includes(e.path)).map(entry=>({
+      params:{path:entry.path.slice(1,-1)},
+      props:{entry,more:entry.kind==='post'?related(entry,posts):[]}
+    })),
+    ...archives(posts).map(archive=>({
+      params:{path:pagePath(archive.base,archive.page).slice(1,-1)}, props:{archive}
+    }))
+  ];
+}
+type Props = {entry:Entry;more:Entry[]}|{archive:Archive};
+const props=Astro.props;
+---
+{'archive' in props?<ArchiveView archive={props.archive}/>:<Article entry={props.entry} more={props.more}/>}

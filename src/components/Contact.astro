@@ -1,0 +1,24 @@
+---
+import {site} from '../data/site';
+import Icon from './Icon.astro';
+---
+<p>Du erreichst mich unter <a href={'mailto:'+site.entity.email}>{site.entity.email}</a>. Das Formular bereitet eine E-Mail vor. Du kannst sie in deinem Mailprogramm prüfen und dort absenden.</p>
+<form class="contact" action={'mailto:'+site.entity.email} method="post" enctype="text/plain">
+  <label>Name (Pflichtfeld)<input type="text" name="name" autocomplete="name" required maxlength="120"/></label>
+  <label>E-Mail-Adresse (Pflichtfeld)<input type="email" name="email" autocomplete="email" required maxlength="254"/></label>
+  <label>Betreff<input name="subject" maxlength="160" /></label>
+  <label>Nachricht<textarea name="message" rows="6" maxlength="1800"></textarea></label>
+  <label class="accept"><input type="checkbox" required name="consent" />Sie erklären sich damit einverstanden, dass Ihre Daten zur Bearbeitung ihres Anliegens verwendet werden.</label>
+  <button class="btn primary">Im Mailprogramm öffnen <Icon name="out"/></button>
+  <a href="/datenschutzerklaerung/">Datenschutzerklärung</a>
+</form>
+<script>
+  const form=document.querySelector<HTMLFormElement>('.contact');
+  form?.addEventListener('submit',event=>{
+    event.preventDefault();
+    const data=new FormData(form);
+    const subject=encodeURIComponent(String(data.get('subject')||'Kontakt').replace(/[\r\n]/g,' '));
+    const body=encodeURIComponent([data.get('message'),'',data.get('name'),data.get('email')].join('\r\n'));
+    window.location.href=form.action+'?subject='+subject+'&body='+body;
+  });
+</script>

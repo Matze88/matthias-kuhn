@@ -21,3 +21,11 @@ private/
 !media/*.zip
 public/fotos/
 __pycache__/
+public/design/
+!public/wp-content/uploads/
+public/wp-content/uploads/*
+!public/wp-content/uploads/2013/
+public/wp-content/uploads/2013/*
+!public/wp-content/uploads/2013/06/
+public/wp-content/uploads/2013/06/*
+!public/wp-content/uploads/2013/06/route_hochwasserhilfe.kml

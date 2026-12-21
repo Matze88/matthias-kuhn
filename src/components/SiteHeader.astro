@@ -1,22 +1,19 @@
 ---
-import { site } from '../data/site';
-
-const currentPath = Astro.url.pathname;
-const isCurrent = (href: string) => href === '/'
-  ? currentPath === '/'
-  : currentPath.startsWith(href);
+import Icon from './Icon.astro';
+import {site} from '../data/site';
+const home=Astro.url.pathname==='/';
 ---
-<header class="site-header">
-  <div class="container site-header__inner">
-    <a class="site-brand" href="/" aria-label={`${site.name} Startseite`}>{site.name}</a>
-    <nav aria-label="Hauptnavigation">
-      <ul class="site-nav">
-        {site.navigation.map((item) => (
-          <li>
-            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+<header id="head" class:list={{solid:!home}}>
+ <div class="wrap bar">
+  <a class="brand" href="/" aria-label="Matthias Kuhn – Startseite"><img src="/design/3.png" alt="Matthias Kuhn" width="250" height="75"></a>
+  <nav aria-label="Hauptnavigation" class="site-nav">
+    {site.navigation.map(({href,label})=><a href={href} aria-current={home && href==='/#start'?'location':undefined}>{label}</a>)}
+  </nav>
+  <div class="tools">
+   <button class="ico search" data-open="search" aria-label="Suche öffnen" aria-haspopup="dialog"><Icon name="search"/></button>
+   <button class="bookmark-list" data-open="saved" aria-label="Merkliste" aria-haspopup="dialog"><Icon name="bookmark"/><span>Merkliste</span><b hidden></b></button>
+   <button class="ico menu" data-open="menu" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="panel"><Icon name="menu"/></button>
   </div>
+ </div>
+ <div id="progress"></div>
 </header>

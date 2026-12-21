@@ -1,7 +1,6 @@
 import sharp from 'sharp';
 import { readFile,writeFile,mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { zipSync } from 'fflate';
 
 const tmp=process.argv[2];
 const data=JSON.parse(await readFile(join(tmp,'sources.json'),'utf8'));

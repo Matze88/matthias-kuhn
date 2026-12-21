@@ -1,13 +1,25 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../data/site';
+import Hero from '../components/Hero.astro';
+import Tours from '../components/Tours.astro';
+import Planner from '../components/Planner.astro';
+import Journal from '../components/Journal.astro';
+import About from '../components/About.astro';
+import Sponsors from '../components/Sponsors.astro';
+import {entries} from '../lib/journal';
+const data=await entries();
+const posts=data.filter(e=>e.kind==='post');
+const path=(id:string)=> posts.find(e=>e.id===id)!.path;
+const entry=data.find(e=>e.path==='/')!;
 ---
-<BaseLayout title={site.defaultTitle} description={site.description}>
-  <section class="hero">
-    <div class="container hero__inner">
-      <p class="eyebrow">Astro Starter</p>
-      <h1>{site.name}</h1>
-      <p class="hero__lead">Replace this starter content with the supplied, approved HTML/CSS/JS design.</p>
-    </div>
-  </section>
+<BaseLayout>
+  <div id="home" data-entry={entry.id}>
+    <Hero path={path}/>
+    <Tours path={path}/>
+    <Planner/>
+    <Journal posts={posts}/>
+    <About entry={entry}/>
+    <Sponsors/>
+  </div>
+  <script src="../scripts/home.js"></script>
 </BaseLayout>

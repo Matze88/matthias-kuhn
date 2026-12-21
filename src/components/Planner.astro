@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+
+---
+<section id="rechner">
+  <svg class="topo" aria-hidden="true" viewBox="0 0 1400 760" preserveAspectRatio="xMaxYMid slice"></svg>
+  <div class="wrap block">
+   <div class="planner-heading" data-reveal>
+    <div>
+     <span class="eyebrow"><Icon name="clock"/> Tourenrechner</span>
+     <h2>Wann bin ich im Ziel?</h2>
+     <p>Wähle eine Strecke oder öffne deine GPX-Datei. Mit deinem Tempo und den geplanten Pausen siehst du, wie viel Zeit du einplanen kannst.</p>
+    </div>
+    <div class="upload">
+     <button class="btn light" id="import"><Icon name="file"/> Eigene GPX öffnen</button>
+     <input type="file" id="gpx" accept=".gpx,application/gpx+xml" hidden>
+     <small>Deine Datei bleibt auf deinem Gerät.</small>
+    </div>
+   </div>
+   <div id="gpx-msg" role="status" hidden></div>
+   <div id="track" hidden></div>
+   <div class="calc" data-reveal>
+    <div class="inputs">
+     <label class="choose">Strecke<select id="course"></select><Icon name="down"/></label>
+     <div id="dist-fields">
+      <label>Distanz in km<input type="number" id="distance" min=".01" max="20000" step="any" value="237" inputmode="decimal"></label>
+      <label>Startzeit<input type="time" id="start-time" value="07:00" required></label>
+      <label>Pausen in Min.<input type="number" id="breaks" min="0" max="1440" step="1" value="45" inputmode="numeric"></label>
+     </div>
+     <div class="speed"><label for="pace">Dein Ø-Tempo</label><output id="speed" for="pace"></output></div>
+     <input id="pace" type="range" min="1" max="55" step=".5" value="25">
+     <small>Nutze deinen Schnitt auf ähnlichem Gelände. Steigung und Wetter fließen nicht automatisch ein.</small>
+    </div>
+    <div class="answer">
+     <div class="ans-head"><span class="eyebrow">Ankunft ca.</span><button class="ico" id="download" aria-label="Zeitplan als Textdatei speichern" title="Zeitplan als Textdatei speichern"><Icon name="download"/></button></div>
+     <div aria-live="polite" role="status" id="summary"></div>
+     <div class="compare">
+      <label for="other">Zum Vergleich <span>bei gleichem Tempo und gleichen Pausen</span></label>
+      <div class="otherwrap"><select id="other"></select><Icon name="down"/></div>
+      <div id="difference"></div>
+     </div>
+    </div>
+   </div>
+   <div class="planner-tail"><div class="context" id="story-ref"></div><a class="by-studio" href="#studio">Entwickelt von mk-newmedia <Icon name="out"/></a></div>
+  </div>
+ </section>

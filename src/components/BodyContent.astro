@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro';
+import {photos,photoURL,type Entry} from '../lib/journal';
+interface Props {entry:Entry}
+const {entry}=Astro.props;
+---
+{entry.blocks.map((block)=>'html' in block ? <Fragment set:html={block.html}/> : (
+  <div class:list={['article-gallery',{'single-photo':block.photos.length===1}]} data-reveal>
+    {block.photos.map((key,i)=>{
+      const photo=photos[key];
+      const alt=photo.alt || photo.caption || entry.title+' · Foto '+(i+1);
+      return <figure class="gallery-tile">
+        <div class="gallery-frame">
+          <img src={photoURL(key,true)} srcset={photo.width>photo.small?photoURL(key,true)+' '+photo.small+'w, '+photoURL(key)+' '+photo.width+'w':undefined}
+           sizes="(max-width: 700px) 46vw, 360px" width={photo.width} height={photo.height} loading="lazy" alt={alt}/>
+          <a class="gallery-open" data-photo={key} href={photoURL(key)} aria-label={alt+' vergrößern'}><span><Icon name="expand"/></span></a>
+        </div>
+        {photo.caption&&<figcaption>{photo.caption}</figcaption>}
+      </figure>
+    })}
+  </div>
+))}

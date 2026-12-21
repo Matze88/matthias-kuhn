@@ -1,3 +1,4 @@
+import "./scripts/assets.mjs";
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { siteConfig } from './src/config/site.mjs';

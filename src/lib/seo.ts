@@ -44,24 +44,6 @@ export function createArticleSchema(input: {
     mainEntityOfPage: url,
     image: input.image ? absoluteUrl(input.image) : undefined,
     author: { '@type': 'Person', name: input.authorName },
-    publisher: { '@id': `${site.url}/#organization` },
-  };
-}
-
-export function createServiceSchema(input: {
-  name: string;
-  description: string;
-  path: string;
-  serviceType?: string;
-}): StructuredData {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: input.name,
-    serviceType: input.serviceType ?? input.name,
-    description: input.description,
-    url: absoluteUrl(input.path),
-    provider: { '@id': `${site.url}/#organization` },
-    areaServed: site.entity.areaServed.length ? site.entity.areaServed : undefined,
+    publisher: { '@id': `${site.url}/#author` },
   };
 }

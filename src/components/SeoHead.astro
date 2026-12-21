@@ -31,42 +31,30 @@ const resolvedTitle = title === site.defaultTitle
   ? title
   : site.titleTemplate.replace('%s', title);
 
-const compact = (value: Record<string, unknown>) => Object.fromEntries(
-  Object.entries(value).filter(([, item]) => item !== '' && item !== undefined && item !== null),
-);
-
 const websiteSchema: StructuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   '@id': `${site.url}/#website`,
   name: site.name,
   url: site.url,
-  publisher: { '@id': `${site.url}/#organization` },
+  publisher: { '@id': `${site.url}/#author` },
 };
 
-const organizationSchema: StructuredData = compact({
+const personSchema: StructuredData = {
   '@context': 'https://schema.org',
   '@type': site.entity.type,
-  '@id': `${site.url}/#organization`,
+  '@id': site.url + '/#author',
   name: site.entity.name,
-  legalName: site.entity.legalName,
-  url: site.url,
-  description: site.entity.description,
-  logo: site.entity.logo ? new URL(site.entity.logo, baseUrl).toString() : undefined,
-  email: site.entity.email,
-  telephone: site.entity.telephone,
-  foundingDate: site.entity.foundingDate,
-  sameAs: site.entity.sameAs.length ? site.entity.sameAs : undefined,
-  areaServed: site.entity.areaServed.length ? site.entity.areaServed : undefined,
-  address: site.entity.address ?? undefined,
-});
+  url: site.url + '/about/',
+  sameAs: site.entity.sameAs,
+};
 
 const additionalSchemas = !structuredData
   ? []
   : Array.isArray(structuredData)
     ? structuredData
     : [structuredData];
-const schemas = [websiteSchema, organizationSchema, ...additionalSchemas];
+const schemas = [websiteSchema, personSchema, ...additionalSchemas];
 
 const serializeJsonLd = (schema: StructuredData) => JSON.stringify(schema)
   .replaceAll('<', '\\u003c')

@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+import PostCard from './PostCard.astro';
+import type {Entry} from '../lib/journal';
+interface Props {posts:Entry[]}
+const {posts}=Astro.props;
+---
+<section class="wrap block" id="blog">
+   <div class="heading" data-reveal>
+    <h2>Mein Journal<span>.</span></h2>
+    <label class="field"><Icon name="search"/><input id="query" type="search" placeholder="Journal durchsuchen" aria-label="Journal durchsuchen"></label>
+   </div>
+   <div class="archive-line"><div class="tabs" id="topics" role="group" aria-label="Nach Thema filtern">
+      {['Alle','Rennrad','Langlauf','Laufen','MTB','Reisen','Digital','Sonstiges'].map(s=><button aria-pressed={s==='Alle'}>{s}</button>)}
+    </div><small id="hits" aria-live="polite">{posts.length} Beiträge</small></div>
+   <div class="grid" id="posts">{posts.slice(0,6).map((entry,i)=><PostCard entry={entry} i={i}/>)}</div>
+   <div class="more-row"><button id="more" class="more" aria-controls="posts">Mehr Beiträge <Icon name="plus"/></button><a href="/news/" class="inline">Gesamtes Archiv <Icon name="out"/></a></div>
+ </section>

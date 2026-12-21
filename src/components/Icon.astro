@@ -1,0 +1,6 @@
+---
+import { drawings } from '../data/icons.js';
+interface Props {name:string}
+const name=Astro.props.name as keyof typeof drawings;
+---
+<svg viewBox="0 0 24 24" class:list={['icon',{mark:name==='bookmark'}]} aria-hidden="true"><path d={drawings[name]}/></svg>

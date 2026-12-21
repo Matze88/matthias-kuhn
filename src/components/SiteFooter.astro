@@ -1,15 +1,32 @@
 ---
-import { site } from '../data/site';
+import Icon from './Icon.astro';
+
 ---
-<footer class="site-footer">
-  <div class="container site-footer__inner">
-    <p>© {new Date().getFullYear()} {site.name}</p>
-    {site.entity.sameAs.length > 0 && (
-      <ul class="site-footer__profiles" aria-label="Profile">
-        {site.entity.sameAs.map((href) => (
-          <li><a href={href} target="_blank" rel="noopener noreferrer">{new URL(href).hostname}</a></li>
-        ))}
-      </ul>
-    )}
-  </div>
+<section id="studio" class="studio">
+ <div class="wrap studio-inner" data-reveal>
+  <a href="https://mk-newmedia.at/"><img alt="mk-newmedia" src="/design/12.svg" width="1286" height="372" loading="lazy"></a>
+  <div><h2>Was soll deine Website können?</h2>
+  <p>Hier kannst du eine Tour durchrechnen. Für einen Handwerksbetrieb habe ich die <a href="/2026/08/wenn-aus-einem-konkreten-bedarf-eine-web-app-entsteht/">Zeiterfassung auf die Baustelle</a> gebracht. Welche Aufgabe würde deine Website deinen Kunden abnehmen?</p></div>
+  <a class="btn light" href="https://mk-newmedia.at/kontakt/">Projekt besprechen <Icon name="out"/></a>
+ </div>
+</section>
+<footer class="wrap bottom">
+ <a href="/" class="brand"><img src="/design/3.png" alt="Matthias Kuhn" width="250" height="75"></a>
+ <nav aria-label="Weitere Links"><a href="/sponsoren/">Sponsoren</a><a href="https://www.strava.com/athletes/matthias-kuhn">Strava</a><a href="/category/projekte/">Projekte</a><a href="/webdesign/">Webdesign</a><a href="/kontakt/">Kontakt</a><a href="/impressum/">Impressum</a><a href="/datenschutzerklaerung/">Datenschutz</a><a href="/cookie-richtlinie/">Cookies</a></nav>
+ <a href="#top" class="ico" aria-label="Nach oben"><Icon name="up"/></a>
 </footer>
+<dialog id="panel" aria-labelledby="panel-title">
+ <div class="panel-bar"><h2 id="panel-title"></h2><button class="ico" data-close aria-label="Schließen"><Icon name="x"/></button></div>
+ <div id="panel-content"></div>
+</dialog>
+<dialog id="gallery" aria-labelledby="gallery-title">
+ <div class="gal-bar"><h2 id="gallery-title"></h2><span id="position" role="status"></span><button class="ico glass" data-close aria-label="Galerie schließen" autofocus><Icon name="x"/></button></div>
+ <div class="stage">
+  <img alt="" id="photo" width="1280" height="850">
+  <button class="ico glass" id="previous" aria-label="Vorheriges Foto"><Icon name="left"/></button>
+  <button class="ico glass" id="following" aria-label="Nächstes Foto"><Icon name="right"/></button>
+ </div>
+ <p id="caption" aria-live="polite"></p>
+ <div id="thumbs" role="group" aria-label="Foto auswählen"></div>
+</dialog>
+<div id="toast" role="status"></div>

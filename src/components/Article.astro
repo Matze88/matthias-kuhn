@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {createArticleSchema,createBreadcrumbSchema} from '../lib/seo';
+import {site} from '../data/site';
+import {tourBy} from '../data/tours.js';
+import {albumIds,card,displayDate,imageId,photoURL,photos,readTime,type Entry} from '../lib/journal';
+import BodyContent from './BodyContent.astro';
+import Sponsors from './Sponsors.astro';
+import TripGuide from './TripGuide.astro';
+import SkiCheck from './SkiCheck.astro';
+import Bookmark from './Bookmark.astro';
+import Contact from './Contact.astro';
+import Interest from './Interest.astro';
+import Icon from './Icon.astro';
+interface Props {entry:Entry;more:Entry[]}
+const {entry:e,more}=Astro.props;
+const post=e.kind==='post',tour=tourBy(e.id);
+const image=imageId(e);
+const inlineIds=e.blocks.flatMap(b=>'html' in b?Array.from(b.html.matchAll(/data-photo="(\d+)"/g),m=>m[1]):[]);
+const cover=e.cover&&!inlineIds.includes(e.cover)&&photos[e.cover];
+const numPhotos=new Set([e.cover,...albumIds(e),...inlineIds].filter(Boolean)).size;
+const checklist=e.id==='skiwachs';
+const headings=checklist?[...e.headings,{id:'checkliste',label:'Checkliste für die Werkbank'}]:e.headings;
+const crumbs=[{name:'Startseite',path:'/'},...(post?[{name:'Journal',path:'/news/'}]:e.path==='/about/ergebnisse/'?[{name:'Über mich',path:'/about/'}]:[]),{name:e.title,path:e.path}];
+const metadata={title:e.title,description:e.description,image:image?photoURL(image):undefined};
+const schema=[createBreadcrumbSchema(crumbs)];
+if(post) schema.push(createArticleSchema({...metadata,path:e.path,published:new Date(e.published),modified:new Date(e.modified),authorName:site.name}));
+---
+<BaseLayout {...metadata} noindex={e.noindex} type={post?'article':'website'} structuredData={schema}>
+  <div class="reading-area">
+    <article class="shell blog-article" id={'beitrag-'+e.id} data-entry={e.id}>
+      <header class="article-head" data-reveal>
+        <nav class="article-crumbs" aria-label="Brotkrümelnavigation">
+          {crumbs.slice(0,-1).map(c=><><a href={c.path}>{c.name}</a> / </>)}
+          <span aria-current="page">{e.title}</span>
+        </nav>
+        {post&&<p class="overline">{e.topic}</p>}
+        <h1 class="article-title">{e.title}</h1>
+        {post&&<>
+          {!e.id.startsWith('wp-')&&<p class="article-deck">{card(e).desc}</p>}
+          <div class="article-byline">
+            <a href="/about/" rel="author">{site.name}</a> · <time datetime={e.published}>{displayDate(e)}</time> · ca. {readTime(e)} Min. Lesezeit
+            <Bookmark id={e.id} title={e.title}/>
+          </div>
+        </>}
+      </header>
+      {cover&&<figure class:list={['article-cover',{'project-cover':e.id==='projektzeiten','small-cover':cover.width<680}]} data-reveal>
+        <img src={photoURL(e.cover)} alt={cover.alt||cover.caption||e.title} width={cover.width} height={cover.height} fetchpriority="high"/>
+        <a class="btn glass" data-photo={e.cover} href={photoURL(e.cover)} aria-label="Bildergalerie öffnen">
+          <Icon name="camera"/>{numPhotos} {numPhotos===1?'Foto':'Fotos'}
+        </a>
+        {(cover.caption||e.id==='pitz')&&<figcaption>{cover.caption}{e.id==='pitz'&&' · Foto vom Tourismusverband Pitztal'}</figcaption>}
+      </figure>}
+      <div class:list={['article-layout',{'single-column':!headings.length&&!tour}]}>
+        {(headings.length>0||tour)&&<aside class="article-sidebar">
+          {tour&&<a class="inline" href={'/?tour='+tour.id+'#rechner'}><Icon name="clock"/>Zeit für {tour.km} km berechnen</a>}
+          {headings.length>0&&<details class="article-toc" open={headings.length<=8}>
+            <summary>{post?'In diesem Beitrag':'Auf dieser Seite'}</summary>
+            <ol>{headings.map(h=><li><a href={'#'+h.id}>{h.label}</a></li>)}</ol>
+          </details>}
+        </aside>}
+        <div class="article-prose">
+          {tour&&<dl class="article-facts">
+            <div><dt>Strecke</dt><dd>{tour.km} km</dd></div>
+            <div><dt>{tour.hm?'Höhenmeter':'Details'}</dt><dd>{tour.hm?tour.hm.toLocaleString('de-DE')+' hm':tour.detail}</dd></div>
+            {e.id==='muenchen'?<div><dt>Gruppe</dt><dd>6 Radler</dd></div>:<div><dt>Sportart</dt><dd>{tour.sport}</dd></div>}
+          </dl>}
+          <TripGuide id={e.id}/>
+          {e.path==='/p2p-kredite-vergleich-oesterreich/'&&<p class="overline">Archiv · Stand März 2025</p>}
+          <BodyContent entry={e}/>
+          {e.id==='sardinien'&&(<aside class="article-note">
+<strong>Unser Highlight</strong>
+<p>Die Bootstour würden wir wieder machen. Die Badestopps, das Essen an Bord und der Blick vom Meer auf die Küste waren für uns der beste Abschluss.</p>
+</aside>)}
+          {e.id==='projektzeiten'&&(<aside class="article-note">
+<strong>Projektzeiten ansehen</strong>
+<p>Auf der <a href="https://mk-newmedia.at/projektzeiten/">Projektseite von mk-newmedia</a> findest du den aktuellen Funktionsumfang und Ansichten der Web-App.</p>
+</aside>)}
+          {e.id==='muenchen'&&(<aside class="article-note">
+<strong>Was hängen bleibt</strong>
+<p>Die kleinen Stopps gehören genauso zur Geschichte wie die Kilometer. Das Wasser am Brunnen, der Espresso am See und der gemeinsame Moment im Biergarten am Ende.</p>
+</aside>)}
+          {checklist&&<SkiCheck/>}
+          {e.path==='/kontakt/'&&<Contact/>}
+          {e.path==='/zinseszinsrechner/'&&<Interest/>}
+          {e.path==='/cookie-richtlinie/'&&<>
+            <h2>Was wird im Browser gespeichert?</h2>
+            <p>Das Tourenjournal selbst setzt keine Cookies. Wenn du Beiträge merkst oder Schritte der Skipflege abhäkst, speichert dein Browser diese Auswahl lokal auf deinem Gerät.</p>
+            <p>Über die Merkliste kannst du einzelne Einträge entfernen. Die Checkliste lässt sich mit „Neu beginnen“ zurücksetzen. Du kannst auch die Websitedaten in deinem Browser löschen.</p>
+            <p>Der Tourenrechner verarbeitet deine GPX-Datei nur im geöffneten Tab. Externe Dienste wie YouTube oder Strava rufst du erst auf, wenn du dem jeweiligen Link folgst.</p>
+            <p><a href="/datenschutzerklaerung/">Zur Datenschutzerklärung</a></p>
+          </>}
+          {e.path==='/about/'&&<a class="btn primary" href="/about/ergebnisse/">Meine Ergebnisse <Icon name="right"/></a>}
+          <div class="article-end">
+            {e.terms.length>0&&<nav class="article-tags" aria-label="Kategorien und Schlagwörter">{e.terms.map(t=><a href={t.path}>{t.name}</a>)}</nav>}
+            <a class="text-link" href={post?'/news/':'/'}><Icon name="left"/>{post?'Zum Journal':'Zur Startseite'}</a>
+          </div>
+        </div>
+      </div>
+      {more.length>0&&<section class="article-inset" data-reveal><h3>Weiterlesen</h3>
+        <div class="article-related">{more.map(d=><a class="related-story" href={d.path}>
+          <div class="post-meta">{d.topic} · {displayDate(d)}</div><strong>{d.title}</strong><Icon name="right"/>
+        </a>)}</div>
+      </section>}
+    </article>
+    {e.path==='/sponsoren/'&&<Sponsors/>}
+  </div>
+</BaseLayout>

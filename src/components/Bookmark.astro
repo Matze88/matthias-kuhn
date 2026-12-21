@@ -1,0 +1,6 @@
+---
+import Icon from './Icon.astro';
+interface Props {id:string;title:string;glass?:boolean}
+const {id,title,glass=false}=Astro.props;
+---
+<button type="button" class:list={['ico',{glass}]} data-save={id} aria-label={title+' merken'} aria-pressed="false"><Icon name="bookmark"/></button>

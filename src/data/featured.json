@@ -1,0 +1,107 @@
+{
+  "/2026/10/sardinien-rund-um-santa-maria-navarrese/": {
+    "id": "sardinien",
+    "image": "5",
+    "cat": "Reisen",
+    "desc": "Wanderungen zur Cala Luna, kleine Buchten und eine Bootstour an Sardiniens Ostküste.",
+    "keywords": "Sardinien Wandern Bootstour Cala Fuili Cala Luna Cala Goloritzé Urlaub"
+  },
+  "/2026/08/wenn-aus-einem-konkreten-bedarf-eine-web-app-entsteht/": {
+    "id": "projektzeiten",
+    "image": "14",
+    "cat": "Digital",
+    "desc": "Wie aus einem Bedarf im Handwerksalltag die Web-App Projektzeiten für Zeiterfassung und Materialmeldungen entstand.",
+    "keywords": "Projektzeiten Zeiterfassung Webentwicklung Arbeit Handwerk"
+  },
+  "/2026/08/radclub-reutte-237-kilometer-nach-muenchen/": {
+    "id": "muenchen",
+    "image": "15",
+    "cat": "Rennrad",
+    "desc": "Sechs Radler, rund 1.800 Höhenmeter und ein langer Tag vom Außerfern bis nach Bayern.",
+    "keywords": "Muenchen Tirol Plansee Radfahren Walchensee Tegernsee Spitzingsattel"
+  },
+  "/2026/07/tannheimer-radmarathon-traumwetter-und-meine-schnellste-zeit/": {
+    "id": "tannheim",
+    "image": "16",
+    "cat": "Rennrad",
+    "desc": "214 Kilometer, rund 3.500 Höhenmeter und meine bisher schnellste Zeit beim Radmarathon.",
+    "keywords": "Radfahren Wettkampf Radmarathon Riedbergpass"
+  },
+  "/2026/06/ran-2026-aus-der-perspektive-einer-partnerin-die-von-daheim-aus-mitfieberte/": {
+    "id": "daheim",
+    "image": "17",
+    "cat": "Rennrad",
+    "desc": "Wie sich ein 600-Kilometer-Rennen aus der Ferne anfühlt, wenn man zu Hause auf jedes Lebenszeichen wartet.",
+    "keywords": "Race Around Niederösterreich Radfahren Wettkampf"
+  },
+  "/2026/05/ran-2026-als-der-schlaf-ins-wasser-fiel/": {
+    "id": "ran",
+    "image": "18",
+    "cat": "Rennrad",
+    "desc": "600 Kilometer im Duo, stundenlanger Regen und ein erster Platz im Unsupported-Team.",
+    "keywords": "Race Around Niederösterreich Radfahren Wettkampf"
+  },
+  "/2025/09/lechlauf-2025-ein-heisses-abenteuer/": {
+    "id": "lech",
+    "image": "19",
+    "cat": "Laufen",
+    "desc": "Ein heißer Renntag beim Lechlauf in Weißenbach und müde Beine, die noch lange daran erinnern.",
+    "keywords": "Weißenbach am Lech Wettkampf"
+  },
+  "/2025/09/burgenrennen-2025/": {
+    "id": "ehrenberg",
+    "image": "20",
+    "cat": "MTB",
+    "desc": "Bei kühlem Wetter mit dem Mountainbike auf die Ehrenberg-Strecke und zum fünften Vereinsmeistertitel.",
+    "keywords": "Mountainbike Wettkampf Reutte"
+  },
+  "/2025/07/tannheimer-radmarathon-2025/": {
+    "id": "tannheim25",
+    "image": "21",
+    "cat": "Rennrad",
+    "desc": "Meine dritte Teilnahme am Tannheimer Radmarathon, bei der das Wetter einmal mehr Teil der Geschichte wurde.",
+    "keywords": "Radfahren Wettkampf Tannheimer Tal"
+  },
+  "/2025/03/langlaufski-richtig-einwachsen-und-ueber-den-sommer-verstauen/": {
+    "id": "skiwachs",
+    "image": "22",
+    "cat": "Langlauf",
+    "desc": "So pflege und lagere ich meine Langlaufski nach den letzten Loipenkilometern der Saison.",
+    "keywords": "Skiwachsen Holmenkol XC-Ski Ausrüstung Tipps"
+  },
+  "/2025/03/pitz-nordics-2025/": {
+    "id": "pitz",
+    "image": "finish",
+    "cat": "Langlauf",
+    "desc": "Beim ersten Pitz Nordics über 30 Kilometer Klassik unterwegs und Dritter in meiner Altersklasse.",
+    "keywords": "Pitztal Ski Klassik Wettkampf XC-Ski"
+  },
+  "/2024/10/madeira-zwei-wochen-wandern-und-meer/": {
+    "id": "madeira",
+    "image": "mount",
+    "cat": "Reisen",
+    "desc": "Zwei Wochen auf Madeira mit Wanderungen, Meer und Ausflügen auf der Insel.",
+    "keywords": "Madeira Wandern Portugal Urlaub"
+  },
+  "/2023/10/weissenbacher-lechlauf-25km-1600hm/": {
+    "id": "weissenbach",
+    "image": "run",
+    "cat": "Laufen",
+    "desc": "Wie ich am Anstieg zum Schwarzhanskar die Lust aufs Laufen wiedergefunden habe.",
+    "keywords": "Berglauf Laufen Trailrunning 1600 hm 25 km"
+  },
+  "/2021/10/sonnenaufgang-hahnenkamm/": {
+    "id": "hahnenkamm",
+    "image": "dawn",
+    "cat": "Reisen",
+    "desc": "Um vier Uhr klingelt der Wecker. Mit Stirnlampe und Kamera geht es hinauf zum ersten Licht.",
+    "keywords": "Berge Tirol Fotografie Wandern"
+  },
+  "/2015/03/vasaloppet-the-race/": {
+    "id": "vasa",
+    "image": "8",
+    "cat": "Langlauf",
+    "desc": "Nach einem harten Tag in der Loipe war Platz 107 in Mora für mich eine Überraschung.",
+    "keywords": "Langlauf 90 km Vasalauf Schweden Mora"
+  }
+}
