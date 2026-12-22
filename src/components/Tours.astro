@@ -1,9 +1,11 @@
 ---
 import Icon from './Icon.astro';
 import {tours,sportIcons,picture} from '../data/tours.js';
+import profiles from '../data/profiles.json';
 import Bookmark from './Bookmark.astro';
 interface Props { path: (id: string) => string; }
 const { path } = Astro.props as Props;
+const springPath = profiles.springclassics.map(line => 'M' + line.map(([x,y])=>x+' '+y).join('L')).join('');
 const icon=(sport:string)=>sportIcons[sport as keyof typeof sportIcons];
 ---
 <section class="wrap block" id="touren">
@@ -14,22 +16,29 @@ const icon=(sport:string)=>sportIcons[sport as keyof typeof sportIcons];
     </div>
   </div>
   <div class="grid" id="routes">
-    {tours.map((tour,i)=>(
+    {tours.map((tour,i)=>{
+     const recorded = Object.hasOwn(profiles, tour.id);
+     const href = tour.standalone ? '/?tour='+tour.id+'#rechner' : path(tour.id);
+     return (
      <article class="tour" hidden={i >= 3} data-sport={tour.sport} data-reveal style={'--delay:'+i%3*70+'ms'}>
-       <a class="picture" href={path(tour.id)} aria-label={tour.name+' – Bericht lesen'}>
-         <img src={picture(tour.image)} width="620" height="400" loading="lazy" alt="" />
+       <a class="picture" href={href} aria-label={tour.name+(tour.standalone?' – Profil öffnen':' – Bericht lesen')}>
+         {tour.standalone ? (
+           <svg class="route-art" viewBox="0 0 444 270" aria-hidden="true">
+             <path d={springPath} transform="translate(0 26)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+           </svg>
+         ) : <img src={tour.photo ? '/fotos/'+tour.photo+'-s.webp' : picture(tour.image)} width="620" height="400" loading="lazy" alt="" />}
          <span class="tag"><Icon name={icon(tour.sport)}/>{tour.sport}</span>
          {tour.id==='pitz'&&<small class="credit">Foto · Tourismusverband Pitztal</small>}
        </a>
-       <Bookmark id={tour.id} title={tour.name}/>
-       <h3><a href={path(tour.id)}>{tour.name}</a></h3>
+       {!tour.standalone&&<Bookmark id={tour.id} title={tour.name}/>}
+       <h3><a href={href}>{tour.name}</a></h3>
        <div class="facts">
-         <span><Icon name="route"/>{tour.km} km</span>
-         <span><Icon name={tour.hm?'mountain':tour.detail==='Schweden'?'pin':'snow'}/>{tour.hm?tour.hm.toLocaleString('de-DE')+' hm':tour.detail}</span>
+         <span><Icon name="route"/>{tour.km.toLocaleString('de-AT')} km</span>
+         <span><Icon name={tour.hm?'mountain':tour.detail==='Klassisch'?'snow':'pin'}/>{tour.hm?tour.hm.toLocaleString('de-DE')+' hm':tour.detail}</span>
        </div>
-       <a class="inline" href="#rechner" data-plan={tour.id}><Icon name="clock"/>Meine Zeit berechnen<Icon name="right"/></a>
+       <a class="inline" href="#rechner" data-plan={tour.id}><Icon name={recorded?"mountain":"clock"}/>{recorded?"Profil ansehen & Zeit planen":"Meine Zeit berechnen"}<Icon name="right"/></a>
      </article>
-    ))}
+    )})}
   </div>
   <div class="more-row">
    <button id="all-routes" class="more" aria-controls="routes" aria-expanded="false">Alle {tours.length} Strecken <Icon name="down"/></button>

@@ -54,7 +54,7 @@ if(post) schema.push(createArticleSchema({...metadata,path:e.path,published:new 
       </figure>}
       <div class:list={['article-layout',{'single-column':!headings.length&&!tour}]}>
         {(headings.length>0||tour)&&<aside class="article-sidebar">
-          {tour&&<a class="inline" href={'/?tour='+tour.id+'#rechner'}><Icon name="clock"/>Zeit für {tour.km} km berechnen</a>}
+          {tour&&<a class="inline" href={'/?tour='+tour.id+'#rechner'}><Icon name="clock"/>Zeit für {tour.km.toLocaleString('de-AT')} km berechnen</a>}
           {headings.length>0&&<details class="article-toc" open={headings.length<=8}>
             <summary>{post?'In diesem Beitrag':'Auf dieser Seite'}</summary>
             <ol>{headings.map(h=><li><a href={'#'+h.id}>{h.label}</a></li>)}</ol>
@@ -62,7 +62,7 @@ if(post) schema.push(createArticleSchema({...metadata,path:e.path,published:new 
         </aside>}
         <div class="article-prose">
           {tour&&<dl class="article-facts">
-            <div><dt>Strecke</dt><dd>{tour.km} km</dd></div>
+            <div><dt>Strecke</dt><dd>{tour.km.toLocaleString('de-AT')} km</dd></div>
             <div><dt>{tour.hm?'Höhenmeter':'Details'}</dt><dd>{tour.hm?tour.hm.toLocaleString('de-DE')+' hm':tour.detail}</dd></div>
             {e.id==='muenchen'?<div><dt>Gruppe</dt><dd>6 Radler</dd></div>:<div><dt>Sportart</dt><dd>{tour.sport}</dd></div>}
           </dl>}

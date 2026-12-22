@@ -1,9 +1,5 @@
 ---
 import Icon from './Icon.astro';
-import BodyContent from './BodyContent.astro';
-import type {Entry} from '../lib/journal';
-interface Props {entry:Entry}
-const {entry}=Astro.props;
 ---
 <section class="bio" id="ueber-mich">
   <div class="portrait" data-reveal><img src="/design/9.webp" width="1000" height="600" alt="Matthias Kuhn in den Bergen" loading="lazy"></div>
@@ -15,7 +11,3 @@ const {entry}=Astro.props;
    <div class="actions"><a class="btn primary" href="/about/">Mein Weg <Icon name="out"/></a><a class="inline" href="/about/ergebnisse/">Ergebnisse <Icon name="out"/></a></div>
   </div>
  </section>
- <details class="archive-intro wrap">
-  <summary>Meine Anfänge und Fotos aus dem Archiv</summary>
-  <div class="article-prose"><BodyContent entry={entry} /></div>
-</details>

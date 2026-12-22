@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { parse, parseFragment } from 'parse5';
 import { siteConfig } from '../src/config/site.mjs';
+import { tours } from '../src/data/tours.js';
 import { lookup, prepareIndex } from '../src/scripts/search.js';
 
 const read = (file) => readFileSync(file, 'utf8');
@@ -24,7 +25,27 @@ const found = new Set();
 const archive = new Set();
 const idsByPage = new Map(),
   hashes = new Map();
-const pages = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('.html'));
+const output = readdirSync('dist', { recursive: true });
+const pages = output.filter((f) => f.endsWith('.html'));
+assert.ok(!output.some((f) => /\.(?:fit|gpx)(?:\.gz)?$/i.test(f)), 'Raw track in build');
+const profiles = parseJSON('src/data/profiles.json');
+assert.ok(profiles.muenchen && profiles['wp-5966'], 'Expected both RC Reutte tours');
+for (const [id, lines] of Object.entries(profiles)) {
+  const tour = tours.find((t) => t.id === id);
+  assert.ok(tour && (tour.standalone || posts.some((post) => post.id === id)), 'Unknown tour ' + id);
+  assert.ok(Array.isArray(lines) && lines.length > 0);
+  let progress = 0;
+  for (const line of lines) {
+    assert.ok(Array.isArray(line) && line.length >= 2 && line[0][2] > progress, 'Invalid segment ' + id);
+    for (const point of line) {
+      assert.ok(Array.isArray(point) && point.length === 4 && point.every(Number.isInteger));
+      const [x, y, fraction, height] = point;
+      assert.ok(x >= 0 && x <= 444 && y >= 0 && y <= 224, 'Invalid sketch position ' + id);
+      assert.ok(fraction >= progress && fraction < 1000 && height % 5 === 0, 'Invalid profile ' + id);
+      progress = fraction;
+    }
+  }
+}
 
 function* walk(node) {
   if (node.tagName) yield node;
@@ -110,7 +131,12 @@ for (const file of pages) {
   assert.equal(pageBody && get(pageBody, 'data-entry'), entry.id, 'Wrong entry at ' + path);
   found.add(entry.id);
   const rendered = normalized(pageBody);
-  for (const block of entry.blocks) {
+  if (path === '/') assert.doesNotMatch(html, /class="archive-intro/);
+  const intro = nodes.find((n) => get(n, 'data-archive-intro'));
+  if (path === '/news/') assert.equal(intro && get(intro, 'data-archive-intro'), byPath.get('/').id);
+  const blocks = path === '/' ? [] : entry.blocks;
+  const introBlocks = intro ? byPath.get('/').blocks : [];
+  for (const block of [...blocks, ...introBlocks]) {
     if (block.html)
       assert.ok(rendered.includes(normalized(parseFragment(block.html))), 'Missing imported text on ' + path);
     for (const key of block.photos || [])

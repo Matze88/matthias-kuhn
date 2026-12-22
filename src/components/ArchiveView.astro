@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BodyContent from './BodyContent.astro';
 import PostCard from './PostCard.astro';
 import Icon from './Icon.astro';
-import {pagePath, type Archive} from '../lib/journal';
+import {entries, pagePath, type Archive} from '../lib/journal';
 interface Props {archive:Archive}
 const {base,label,total,page,items,count}=Astro.props.archive;
 const all=base==='/news/';
+const intro=all && page===1 ? (await entries()).find(e=>e.path==='/') : undefined;
 const type=all?'Archiv':base.startsWith('/tag/')?'Schlagwort':'Kategorie';
 const pages=Array.from({length:total},(_,i)=>i+1).filter(n=>n===1||n===total||Math.abs(n-page)<=1);
 const url=(n:number)=>pagePath(base,n);
@@ -41,5 +43,9 @@ const title=label+(page>1?' – Seite '+page:'');
       <a class="inline" href="/#blog">Nach Thema filtern <Icon name="right"/></a>
       <a class="inline" href="/feed.xml">RSS-Feed <Icon name="out"/></a>
     </div>
+    {intro&&<details class="archive-intro">
+      <summary>Meine Anfänge und Fotos aus dem Archiv</summary>
+      <div class="article-prose" data-archive-intro={intro.id}><BodyContent entry={intro} /></div>
+    </details>}
   </section>
 </BaseLayout>

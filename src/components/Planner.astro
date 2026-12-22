@@ -18,10 +18,10 @@ import Icon from './Icon.astro';
     </div>
    </div>
    <div id="gpx-msg" role="status" hidden></div>
-   <div id="track" hidden></div>
    <div class="calc" data-reveal>
     <div class="inputs">
      <label class="choose">Strecke<select id="course"></select><Icon name="down"/></label>
+     <a id="profile-link" class="inline" href="#track" hidden><Icon name="mountain"/>Strecke und Höhenprofil ansehen<Icon name="down"/></a>
      <div id="dist-fields">
       <label>Distanz in km<input type="number" id="distance" min=".01" max="20000" step="any" value="237" inputmode="decimal"></label>
       <label>Startzeit<input type="time" id="start-time" value="07:00" required></label>
@@ -41,6 +41,7 @@ import Icon from './Icon.astro';
      </div>
     </div>
    </div>
+   <div id="track" hidden></div>
    <div class="planner-tail"><div class="context" id="story-ref"></div><a class="by-studio" href="#studio">Entwickelt von mk-newmedia <Icon name="out"/></a></div>
   </div>
  </section>

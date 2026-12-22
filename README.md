@@ -29,10 +29,18 @@ Geprüft werden unter anderem die 239 veröffentlichten WordPress-Einträge, der
 
 - In `src/content/journal.json` stehen die 227 Beiträge und 12 Seiten. `src/content.config.ts` definiert das Schema. Die originale WordPress-ID steht in `wpId`. Der Pfad in `path` ist die bisherige öffentliche URL ohne Domain. Neue Einträge benötigen eine eindeutige ID und einen Pfad, aber keine WordPress-ID.
 - Die Inhaltsblöcke enthalten kontrolliertes HTML oder geordnete Foto-IDs. HTML wird beim Build direkt ausgegeben. Nur geprüfte redaktionelle Inhalte einfügen. `src/content/photos.json` enthält Maße, Alternativtexte und Bildunterschriften.
-- Die Startseite und die News-Übersicht haben eigene Layouts. Der ursprüngliche Einführungstext und die alten Startbilder sind unter „Meine Anfänge und Fotos aus dem Archiv“ erreichbar. Die übrigen Seiten und Artikel verwenden die gemeinsamen Komponenten in `src/components/`.
+- Die Startseite und die News-Übersicht haben eigene Layouts. Der ursprüngliche Einführungstext und die neun alten Startbilder sind am Ende der ersten Archivseite unter `/news/` im Abschnitt „Meine Anfänge und Fotos aus dem Archiv“ erreichbar. Die übrigen Seiten und Artikel verwenden die gemeinsamen Komponenten in `src/components/`.
 - `src/data/featured.json` enthält die ausgewählten Teaser aus dem Entwurf. Die Touren, Streckendaten und Titelgeschichten stehen in `src/data/tours.js`. Die Themenfilter ergänzen die ursprünglichen Kategorien und Schlagwörter.
 - Das Archiv liegt unter `/news/`. Der RSS-Feed unter `/feed.xml` enthält die jüngsten 20 Beiträge. Die Volltextsuche lädt `/suche.json` bei Bedarf. Merkliste und Skipflege-Checkliste verwenden den lokalen Browserspeicher. GPX-Dateien werden im geöffneten Tab verarbeitet.
 - `scripts/assets.mjs` liest beim Astro-Start die lokalen Schriften, Logos und Titelbilder aus der freigegebenen HTML-Vorlage unter `design/` und entpackt die WebP-Archive aus `media/`. Deshalb gehören beide Verzeichnisse zum Projekt. Die erzeugten Verzeichnisse `public/fotos/` und `public/design/` sind vom Git-Stand ausgeschlossen.
+
+## Strecken und Höhenprofile
+
+Die zwölf Einträge in `src/data/tours.js` liefern die Planungswerte. Zehn davon haben vereinfachte Aufzeichnungen in `src/data/profiles.json`. Die Schlüssel entsprechen den Beitrags-IDs. Die Munich Springclassics haben keinen eigenen Beitrag. Die Ausfahrt nach München 2026 und die Walchensee-Runde 2024 sind getrennte Touren. Gleiches gilt für die unterschiedlichen Jahrgänge von Vasaloppet und Lechlauf.
+
+Die Skizzen bestehen aus getrennten Linienzügen mit je vier ganzen Zahlen pro Punkt (x und y im Zeichenbereich, Position in Tausendsteln der Gesamtstrecke, Höhe auf fünf Meter gerundet). Der Rechner verwendet die volle Planungsdistanz, die je nach Rennen von der GPS-Messung abweichen kann. Die Skizzen sind keine Navigationsdaten.
+
+Originalaufzeichnungen nur außerhalb des Repositories verarbeiten. Start- und Zielbereiche sowie alle erneuten Durchfahrten vor dem Vereinfachen entfernen. Bei jeder Lücke einen neuen Linienzug beginnen. Auch Verbindungen zwischen den verbleibenden Punkten vor der Projektion auf Überschneidungen mit den geschützten Bereichen prüfen. In den öffentlichen Daten stehen weder GPS-Koordinaten noch Zeitstempel, Gesundheitswerte oder Gerätekennungen. `npm run verify` kontrolliert das Format, die Zuordnung und den Ausschluss von GPX- und FIT-Dateien in `dist/`.
 
 ## Vor dem Livegang
 

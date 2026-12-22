@@ -29,3 +29,9 @@ public/wp-content/uploads/2013/*
 !public/wp-content/uploads/2013/06/
 public/wp-content/uploads/2013/06/*
 !public/wp-content/uploads/2013/06/route_hochwasserhilfe.kml
+
+# Private Trackaufzeichnungen
+*.[gG][pP][xX]
+*.[fF][iI][tT]
+*.[fF][iI][tT].[gG][zZ]
+*.[gG][pP][xX].[gG][zZ]

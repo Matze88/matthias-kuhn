@@ -43,7 +43,7 @@ function row(item) {
   const link = $('a', el);
   link.href = item.url;
   link.prepend(visual(item));
-  $('small', el).textContent = [item.cat, item.date, tour && tour.km + ' km'].filter(Boolean).join(' · ');
+  $('small', el).textContent = [item.cat, item.date, tour && tour.km.toLocaleString('de-AT') + ' km'].filter(Boolean).join(' · ');
   $('strong', el).textContent = item.title;
   el.append(bookmark(item));
   return el;
@@ -70,7 +70,7 @@ function savedList(index) {
       const a = document.createElement('a');
       a.className = 'inline';
       a.href = '/?tour=' + tour.id + '#rechner';
-      a.innerHTML = I('clock') + ' Zeit für ' + tour.km + ' km berechnen ' + I('right');
+      a.innerHTML = I('clock') + ' Zeit für ' + tour.km.toLocaleString('de-AT') + ' km berechnen ' + I('right');
       content.append(a);
     }
   });

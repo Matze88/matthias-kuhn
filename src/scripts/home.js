@@ -81,7 +81,7 @@ expand.onclick = () => {
   expanded = !expanded;
   renderTours();
   if (!expanded) $('#touren').scrollIntoView();
-  else if (innerWidth < 701) routes[3].scrollIntoView({ block: 'center' });
+  else if (innerWidth < 701) routes.filter((route) => !route.hidden)[3]?.scrollIntoView({ block: 'center' });
 };
 for (const a of $$('[data-plan]')) a.addEventListener('click', () => chooseRoute(a.dataset.plan));
 $('#go-gpx').onclick = () => $('#gpx').click();

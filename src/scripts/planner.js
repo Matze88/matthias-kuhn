@@ -1,3 +1,4 @@
+import profiles from '../data/profiles.json';
 import { I } from '../data/icons.js';
 import { tours, tourBy } from '../data/tours.js';
 import { $, appear } from './ui.js';
@@ -60,7 +61,7 @@ function calculate() {
     days = Math.floor(arrival / 1440);
   const extra = days > 0 ? '+' + days + (days === 1 ? ' Tag' : ' Tage') : '';
   const second = other.value === 'gpx' ? localTrack : tourBy(other.value);
-  if (course.value === 'gpx' && $('#point')) $('#point').oninput();
+  if ($('#point')) $('#point').oninput();
   $('#speed').textContent = fmt(speed) + ' km/h · ' + durationPace(speed);
   pace.setAttribute('aria-valuetext', fmt(speed) + ' Kilometer pro Stunde');
   $('#download').disabled = !valid;
@@ -103,14 +104,19 @@ function durationPace(speed) {
 export function chooseRoute(id) {
   course.value = id;
   const t = tourBy(id);
-  imported.hidden = id !== 'gpx';
+  const track = id === 'gpx' ? localTrack : t && profiles[id] ? recordedTrack(t) : null;
+  imported.hidden = !track;
+  imported.replaceChildren();
+  if (track) showTrack(track);
+  $('#profile-link').hidden = !track;
   distance.readOnly = id !== 'free';
   if (t) {
     distance.value = t.km;
     pace.value = t.speed;
     breaks.value = t.rest;
     $('#story-ref').innerHTML =
-      `<span>${t.tip}</span><a class="inline" href="${url(id)}">Zum Bericht ${I('right')}</a>`;
+      `<span>${t.tip}</span>` +
+      (t.standalone ? '' : `<a class="inline" href="${url(id)}">Zum Bericht ${I('right')}</a>`);
   } else if (id === 'gpx' && localTrack) {
     distance.value = localTrack.km.toFixed(2);
     $('#story-ref').textContent =
@@ -238,6 +244,23 @@ function parseGPX(raw, name) {
     segments: groups.length,
   };
 }
+// Only canvas positions, relative distance and rounded heights are public.
+// Each visible fragment starts a new path, including in the elevation chart.
+function recordedTrack(tour) {
+  const segments = profiles[tour.id];
+  const points = segments.flatMap((line) =>
+    line.map(([mx, my, fraction, ele], i) => ({
+      mx, my, ele, move: i === 0,
+      dist: (tour.km * fraction) / 1000,
+      px: 12 + (420 * fraction) / 1000,
+    })),
+  );
+  const heights = points.map((p) => p.ele);
+  const min = Math.min(...heights);
+  const max = Math.max(...heights);
+  for (const p of points) p.py = 189 - (170 * (p.ele - min)) / Math.max(1, max - min);
+  return { ...tour, file: tour.name, hasElev: true, min, max, points, segments: segments.length };
+}
 function trackSVG(t, profile = false) {
   const key = profile ? 'profile' : 'map',
     x = profile ? 'px' : 'mx',
@@ -245,28 +268,41 @@ function trackSVG(t, profile = false) {
   const pts = t.points.filter(
     (p, i, arr) => p.move || i % Math.ceil(arr.length / 3200) === 0 || !arr[i + 1] || arr[i + 1].move,
   );
-  const path = pts.map((p) => (p.move ? 'M' : 'L') + p[x].toFixed(2) + ' ' + p[y].toFixed(2)).join('');
+  const segments = [];
+  for (const p of pts) {
+    if (p.move) segments.push([]);
+    segments.at(-1).push(p);
+  }
+  let path = '', area = '';
+  for (const line of segments) {
+    const d = 'M' + line.map((p) => p[x].toFixed(2) + ' ' + p[y].toFixed(2)).join('L');
+    path += d;
+    if (profile) area += d + 'L' + line.at(-1)[x] + ' 205H' + line[0][x] + 'Z';
+  }
   const last = pts.at(-1);
   return `<svg aria-label="${profile ? 'Höhenprofil' : 'Streckenverlauf'}" role="img" viewBox="0 0 444 224">
  <path d="M12 13H432M12 61H432M12 109H432M12 157H432M12 205H432" stroke="#28516a" fill="none"/>
+ ${area ? `<path d="${area}" fill="#64c8f3" opacity=".14"/>` : ''}
  <path d="${path}" pathLength="1" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
- <circle r="5" cx="${last[x]}" cy="${last[y]}" fill="#081d2e" stroke="white" stroke-width="2"/>
+ ${t.id === 'gpx' ? `<circle r="5" cx="${last[x]}" cy="${last[y]}" fill="#081d2e" stroke="white" stroke-width="2"/>` : ''}
  <circle id="${key}-marker" r="7" stroke="white" fill="#1e6f98" stroke-width="3"/></svg>`;
 }
 function showTrack(t) {
+  const local = t.id === 'gpx';
+  const note = local
+    ? 'Streckenskizze ohne Kartenbasis. Entfernungen zwischen aufgezeichneten Punkten, Höhenmeter aus ungeglätteten Messwerten.'
+    : 'Start, Ziel und einzelne Abschnitte sind ausgeblendet. Die Zeit gilt für die gesamte Strecke. Kilometer und Höhen sind Näherungswerte.';
   imported.innerHTML = `<div><h3></h3><small id="track-info"></small>${trackSVG(t)}</div>
- <div>${t.hasElev ? trackSVG(t, true) : '<p>Keine vollständigen Höhendaten im Track.</p>'}
+ <div><h3>Höhenprofil</h3>${t.hasElev ? trackSVG(t, true) : '<p>Keine vollständigen Höhendaten im Track.</p>'}
  <input type="range" min="0" max="${t.points.length - 1}" value="0" step="1" id="point" aria-label="Position auf der Strecke">
  <output id="where" for="point"></output></div>
- <small>Streckenskizze ohne Kartenbasis. Entfernungen zwischen aufgezeichneten Punkten, Höhenmeter aus ungeglätteten Messwerten.</small>
- <button id="forget" class="inline">${I('x')} GPX entfernen</button>`;
+ <small class="track-note">${note}</small>
+ ${local ? `<button id="forget" class="inline">${I('x')} GPX entfernen</button>` : ''}`;
   $('h3', imported).textContent = t.file;
-  $('#track-info').textContent =
-    fmt(t.km, 2) +
-    ' km · ' +
-    t.segments +
-    (t.segments === 1 ? ' Abschnitt' : ' Abschnitte') +
-    (t.hasElev ? ' · ' + fmt(t.up, 0) + ' m bergauf · ' + fmt(t.down, 0) + ' m bergab' : '');
+  $('#track-info').textContent = local
+    ? fmt(t.km, 2) + ' km · ' + t.segments + (t.segments === 1 ? ' Abschnitt' : ' Abschnitte') +
+      (t.hasElev ? ' · ' + fmt(t.up, 0) + ' m bergauf · ' + fmt(t.down, 0) + ' m bergab' : '')
+    : fmt(t.km) + ' km gesamt · ' + fmt(t.min) + '–' + fmt(t.max) + ' m im Ausschnitt';
   const pos = $('#point');
   pos.oninput = () => {
     const p = t.points[Number(pos.value)];
@@ -281,7 +317,7 @@ function showTrack(t) {
       }
     }
     $('#where').textContent =
-      fmt(p.dist, 2) +
+      fmt(p.dist, local ? 2 : 1) +
       ' km' +
       (t.hasElev ? ' · ' + fmt(p.ele, 0) + ' m Höhe' : '') +
       ' · ' +
@@ -313,6 +349,7 @@ function showTrack(t) {
       if (event.pointerType === 'mouse' || event.buttons === 1) selectAt(event);
     };
   }
+  if (!local) return;
   $('#forget').onclick = () => {
     fileRun++;
     localTrack = null;
@@ -338,7 +375,6 @@ $('#gpx').onchange = async (e) => {
     const t = parseGPX(raw, file.name);
     localTrack = t;
     choices();
-    showTrack(t);
     chooseRoute('gpx');
     gpxMsg.hidden = true;
     imported.scrollIntoView({ block: 'start' });
