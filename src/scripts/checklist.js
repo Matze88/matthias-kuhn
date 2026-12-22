@@ -13,7 +13,8 @@ function updateChecks(write = true) {
     count = checks.filter(Boolean).length;
   if (write)
     try {
-      localStorage.setItem(boxKey, JSON.stringify(checks));
+      if (count) localStorage.setItem(boxKey, JSON.stringify(checks));
+      else localStorage.removeItem(boxKey);
     } catch {
       rememberCheck = false;
     }

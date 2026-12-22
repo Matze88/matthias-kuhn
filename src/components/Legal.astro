@@ -1,0 +1,92 @@
+---
+import { site } from '../data/site';
+
+interface Props { path: string }
+const { path } = Astro.props;
+const { name, email } = site.entity;
+const imprint = path === '/impressum/';
+const privacy = path === '/datenschutzerklaerung/';
+---
+<div class="legal">
+  <p class="overline">Stand 22. Dezember 2026</p>
+  {(imprint || privacy) && <>
+    <h2>{imprint ? 'Medieninhaber, Herausgeber und Diensteanbieter' : 'Wer ist verantwortlich?'}</h2>
+    <address>
+      <strong>{name}</strong><br />
+      Loach 13<br />
+      6671 Weißenbach am Lech, Österreich<br />
+      <a href={'mailto:' + email}>{email}</a>
+    </address>
+  </>}
+
+  {imprint && <>
+    <p>Ich betreibe das Tourenjournal auf matthias-kuhn.at und bin für die redaktionellen Inhalte verantwortlich. Du erreichst mich per E-Mail oder über das <a href="https://mk-newmedia.at/kontakt/">Kontaktformular von mk-newmedia</a>.</p>
+
+    <h2>Gewerbliche Angaben</h2>
+    <p>Unter dem Namen <a href="https://mk-newmedia.at/">mk-newmedia</a> gestalte und entwickle ich Websites und digitale Lösungen. Mein Unternehmenssitz ist in Weißenbach am Lech, Tirol.</p>
+    <ul>
+      <li>Gewerbe und Berufsbezeichnung in Österreich – Werbegrafik-Designer</li>
+      <li>Mitglied der Wirtschaftskammer Tirol, Fachgruppe Werbung und Marktkommunikation</li>
+      <li>Zuständige Gewerbebehörde – Bezirkshauptmannschaft Reutte</li>
+      <li>GISA-Zahl 22418937</li>
+      <li>Umsatzsteuer-Identifikationsnummer ATU68820626</li>
+    </ul>
+    <p>Es gilt die <a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&amp;Gesetzesnummer=10007517">Gewerbeordnung 1994</a>. Weitere Angaben findest du in meinem <a href="https://firmen.wko.at/matthias-kuhn-werbeagentur-und-webdesign/tirol/f18af35c-ca4d-4d96-9a78-8eba95f89c23">Eintrag bei der Wirtschaftskammer</a>.</p>
+
+    <h2>Offenlegung und redaktionelle Ausrichtung</h2>
+    <p>Auf matthias-kuhn.at berichte ich von Touren, Wettkämpfen und Reisen. Im Mittelpunkt stehen Langlauf, Radfahren und Laufen. Außerdem stelle ich eigene Webprojekte vor und teile persönliche Erfahrungen aus anderen Bereichen meines Alltags.</p>
+    <p>Die Website informiert auch über meine beruflichen Leistungen und <a href="/sponsoren/">Sponsoren</a>. Einzelne Beiträge enthalten Empfehlungslinks. Wenn du über einen solchen Link einen Vertrag abschließt, kann ich dafür eine Vergütung erhalten.</p>
+
+    <h2>Texte und Fotos</h2>
+    <p>Die Rechte an den Beiträgen und Bildern liegen bei den jeweiligen Urheberinnen und Urhebern. Wenn du etwas weiterverwenden möchtest, für das du eine Erlaubnis brauchst, schreib mir bitte mit dem Link zum Beitrag oder Bild.</p>
+    <p><a href="/datenschutzerklaerung/">Zur Datenschutzerklärung</a></p>
+  </>}
+
+  {privacy && <>
+    <p>Du kannst das Journal ohne Konto lesen. Ich verwende hier keine Analyse- oder Werbetracker. Schriften, Bilder und Skripte werden von dieser Website geladen.</p>
+
+    <h2 id="hosting">Aufruf der Website</h2>
+    <p>Damit dein Browser die angeforderte Seite oder Datei erhält, verarbeitet der Webserver deine IP-Adresse und die angeforderte Adresse. Je nach Browser und Serverkonfiguration können auch Zeitpunkt, Antwortstatus, Datenmenge, Browser, Betriebssystem und die zuvor besuchte Seite in den Serverprotokollen stehen.</p>
+    <p>Für das Hosting der Website und mein E-Mail-Postfach nutze ich die IONOS SE, Elgendorfer Straße 57, 56410 Montabaur, Deutschland. Mein berechtigtes Interesse ist es, die Website zuverlässig auszuliefern, Fehler zu beheben und Angriffe abzuwehren (Art. 6 Abs. 1 lit. f DSGVO). Für die Übertragung sind die Verbindungsdaten technisch erforderlich.</p>
+    <p>Laut den <a href="https://www.ionos.de/hilfe/hosting/log-dateien/hinweise-zu-logdateien/">Hinweisen von IONOS zu Logdateien</a> hängt die Speicherdauer vom Vertragsbeginn ab. Für Webhosting-Verträge bis zum 17. September 2025 hält IONOS die Zugriffsprotokolle mit anonymisierten IP-Adressen bis zu acht Wochen vor. Für Verträge ab dem 18. September 2025 sind es sieben Tage ohne Anonymisierung der IP-Adressen. Bei einem konkreten Vorfall können betroffene Einträge bis zur Klärung und, soweit nötig, zur Durchsetzung oder Abwehr von Ansprüchen aufbewahrt werden.</p>
+
+    <h2 id="kontakt">Kontakt per E-Mail</h2>
+    <p>Das <a href="/kontakt/">Kontaktformular</a> erstellt aus deinem Namen, deiner E-Mail-Adresse, dem Betreff und deiner Nachricht einen Entwurf in deinem Mailprogramm. Die Website schickt diese Eingaben weder an ihren Webserver noch direkt an mich. Du entscheidest im Mailprogramm, ob du die Nachricht absendest.</p>
+    <p>Wenn du mir schreibst, verarbeite ich deine Absenderdaten, die Nachricht, den Zeitpunkt und gegebenenfalls Anhänge. IONOS verarbeitet diese Daten für die Zustellung und Speicherung. Die Kontaktaufnahme ist freiwillig. Für eine Antwort brauche ich eine erreichbare Adresse und dein Anliegen.</p>
+    <p>Allgemeine Nachrichten beantworte ich aufgrund meines berechtigten Interesses am Austausch mit Leserinnen und Lesern (Art. 6 Abs. 1 lit. f DSGVO). Geht es um einen Vertrag mit dir oder um ein Angebot, das du anforderst, gilt Art. 6 Abs. 1 lit. b DSGVO.</p>
+    <p>Ich lösche die Korrespondenz, wenn das Anliegen erledigt ist und ich sie für Rückfragen oder die Wahrung von Rechtsansprüchen nicht mehr brauche. Für steuerlich relevante Belege gilt grundsätzlich eine Aufbewahrungspflicht von sieben Jahren, bei anhängigen Verfahren gegebenenfalls länger (§ 132 BAO, Art. 6 Abs. 1 lit. c DSGVO).</p>
+
+    <h2 id="lokale-funktionen">Suche, Rechner und GPX-Dateien</h2>
+    <p>Die Suche lädt bei Bedarf ein Verzeichnis der Beiträge. Deine Suchbegriffe und die Filterauswahl verarbeitet dein Browser. Auch deine Eingaben im Touren- und Zinseszinsrechner bleiben auf deinem Gerät. Wenn du eine verlinkte Tour im Rechner öffnest, kann ihre Kennung als Teil der aufgerufenen URL im Serverprotokoll stehen.</p>
+    <p>Der Tourenrechner liest eine ausgewählte GPX-Datei im geöffneten Tab aus. Er lädt weder die Datei noch die darin enthaltenen Standortdaten hoch. Mit „GPX entfernen“ kannst du die Strecke aus dem Rechner nehmen. Ein heruntergeladener Zeitplan bleibt als Datei auf deinem Gerät, bis du ihn löschst.</p>
+
+    <h2 id="speicher">Merkliste und Checkliste</h2>
+    <p>Wenn du einen Beitrag merkst oder einen Schritt der Skipflege abhäkst, speichert dein Browser die Auswahl lokal. So findest du sie beim nächsten Besuch wieder. Ich erhalte diese Angaben nicht. Du kannst sie jederzeit zurücksetzen. Die <a href="/cookie-richtlinie/">Hinweise zum Browserspeicher</a> erklären, wie das geht.</p>
+
+    <h2 id="fotos">Fotos und Berichte</h2>
+    <p>In Berichten über Touren und Veranstaltungen können Personen auf Bildern erkennbar sein oder namentlich erwähnt werden. Die Berichte und die für die Website aufbereiteten Fotos sind öffentlich zugänglich, auch im Projektarchiv auf GitHub. Wenn dich ein Foto oder eine Erwähnung betrifft, schick mir bitte den Link und einen kurzen Hinweis, damit ich dein Anliegen prüfen kann.</p>
+
+    <h2 id="links">Externe Links</h2>
+    <p>Videos, Aktivitäten und Touren auf YouTube, Strava oder komoot sind verlinkt. Wenn du einen Link öffnest, verbindet sich dein Browser mit dem jeweiligen Anbieter. Dieser erhält unter anderem deine IP-Adresse und gegebenenfalls Angaben zur Herkunft des Aufrufs. Empfehlungslinks können außerdem eine Partnerkennung enthalten. Für die Verarbeitung auf den verlinkten Seiten gelten die Hinweise der jeweiligen Betreiber.</p>
+
+    <h2 id="rechte">Deine Rechte</h2>
+    <p>Du kannst Auskunft über deine personenbezogenen Daten sowie deren Berichtigung, Löschung oder die Einschränkung der Verarbeitung verlangen. Unter den gesetzlichen Voraussetzungen steht dir auch das Recht auf Datenübertragbarkeit zu. Eine erteilte Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen.</p>
+    <aside class="article-note">
+      <strong>Widerspruch bei berechtigtem Interesse</strong>
+      <p>Wenn ich Daten aufgrund berechtigter Interessen verarbeite, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Schreib mir dafür an <a href={'mailto:' + email}>{email}</a>.</p>
+    </aside>
+    <p>Wenn du der Ansicht bist, dass ich deine Daten rechtswidrig verarbeite, kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren. In Österreich erreichst du die <a href="https://dsb.gv.at/eingabe-an-die-dsb/beschwerde">Datenschutzbehörde über ihre Beschwerdeseite</a>.</p>
+  </>}
+
+  {path === '/cookie-richtlinie/' && <>
+    <h2>Was merkt sich das Tourenjournal?</h2>
+    <p>Die Website selbst setzt keine Cookies. Damit du deine Auswahl beim nächsten Besuch wiederfindest, nutzt sie für zwei Funktionen den lokalen Speicher deines Browsers (Local Storage). Die Einträge werden weder an mich übermittelt noch für Werbung oder Reichweitenmessung verwendet.</p>
+    <h2>Gemerkte Beiträge</h2>
+    <p>Unter <code>mk-tourenjournal-favoriten-v1</code> speichert der Browser die Kennungen deiner gemerkten Beiträge. Öffne die Merkliste und tippe bei einem Beitrag erneut auf das Lesezeichen. Wenn du den letzten Eintrag entfernst, wird der Speicherschlüssel gelöscht.</p>
+    <h2>Skipflege</h2>
+    <p>Unter <code>mk-skipflege-v1</code> merkt sich dein Browser, welche Schritte du abgehakt hast. Wähle in der <a href="/2025/03/langlaufski-richtig-einwachsen-und-ueber-den-sommer-verstauen/#checkliste">Checkliste für die Werkbank</a> „Neu beginnen“, um die gespeicherten Häkchen zu löschen.</p>
+    <h2>Speicherdauer und Einstellungen</h2>
+    <p>Die Einträge haben kein festes Ablaufdatum. Sie bleiben im verwendeten Browserprofil, bis du die Auswahl zurücksetzt oder die Websitedaten gelöscht werden. Wenn du den lokalen Speicher blockierst, kann die Auswahl beim Verlassen der Seite verloren gehen.</p>
+    <p><a href="/datenschutzerklaerung/">Zur Datenschutzerklärung</a></p>
+  </>}
+</div>

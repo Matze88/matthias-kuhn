@@ -18,8 +18,14 @@ photos = json.loads((tmp/'photos.json').read_text())
 parents = {v(c,'wp:category_nicename'): v(c,'wp:category_parent')
            for c in root.findall('channel/wp:category',ns)}
 aliases = {'/sport/werdegang/':'/about/', '/sport/ergebnisse/':'/about/ergebnisse/'}
+# The Astro project owns these texts. Never restore WordPress tracking notices.
+legal = {
+    '196':'Impressum und Offenlegung für das Tourenjournal von Matthias Kuhn. Anschrift, Kontakt, Gewerbe und redaktionelle Ausrichtung.',
+    '1711':'Wie das Tourenjournal mit Zugriffsdaten, Nachrichten, Fotos, deiner Merkliste und GPX-Dateien umgeht und welche Rechte du hast.',
+    '6278':'Cookies und lokale Speicherung im Tourenjournal. So kannst du deine Merkliste und die Häkchen der Skipflege-Checkliste löschen.',
+}
 special = {'201': 'Schreib Matthias Kuhn eine Nachricht.', '5645': 'Berechne Endbetrag und Zinsertrag für eine Einmalanlage mit jährlicher Verzinsung.',
-           '6278':'Informationen zu Cookies, Merkliste und lokalen Einstellungen.', '3431':'Alle Beiträge von Matthias Kuhn im chronologischen Archiv.'}
+           '3431':'Alle Beiträge von Matthias Kuhn im chronologischen Archiv.'}
 def save(name, value):
     (out/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
 
@@ -123,7 +129,7 @@ def source_markup(e):
 def convert(e):
     # Treat legacy markup as untrusted. Keep a small, explicit set of elements
     # and rebuild the attributes of every node.
-    doc = BeautifulSoup(source_markup(e),'html.parser')
+    doc = BeautifulSoup('' if e['id'] in legal else source_markup(e),'html.parser')
     for el in doc.find_all(True):
         if el.name=='img':
             key = re.search(r'wp-image-(\d+)', ' '.join(el.get('class',[])))[1]
@@ -210,12 +216,12 @@ def convert(e):
             blocks[-1]['html']+=str(node)+'\n'
     path=urlsplit(e['url']).path
     plain=clean(doc.get_text(' '))
-    teaser=clean(e['meta'].get('_yoast_wpseo_metadesc','')) or special.get(e['id']) or featured.get(path,{}).get('desc') or plain
+    teaser=legal.get(e['id']) or clean(e['meta'].get('_yoast_wpseo_metadesc','')) or special.get(e['id']) or featured.get(path,{}).get('desc') or plain
     if len(teaser)>160: teaser=teaser[:158].rsplit(' ',1)[0].rstrip('.,:')+'…'
     cover=e['meta'].get('_thumbnail_id','')
     if not teaser:teaser=e['title']+' – Fotos von Matthias Kuhn.'
     return dict(id=featured.get(path,{}).get('id','wp-'+e['id']),wpId=int(e['id']),title=e['title'],path=path,
-                kind=e['type'],date=e['date'].replace(' ','T'),published=v(e['el'],'wp:post_date_gmt').replace(' ','T')+'Z',modified=v(e['el'],'wp:post_modified_gmt').replace(' ','T')+'Z',
+                kind=e['type'],date=e['date'].replace(' ','T'),published=v(e['el'],'wp:post_date_gmt').replace(' ','T')+'Z',modified='2026-12-22T00:00:00Z' if e['id'] in legal else v(e['el'],'wp:post_modified_gmt').replace(' ','T')+'Z',
                 description=teaser,topic=topic_for(e,plain) if e['type']=='post' else 'Seite',
                 terms=terms(e),cover=cover,headings=toc,blocks=blocks,
                 noindex=e['meta'].get('_yoast_wpseo_meta-robots-noindex')=='1')

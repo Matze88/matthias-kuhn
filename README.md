@@ -4,7 +4,7 @@ Statische Astro-Website für [matthias-kuhn.at](https://matthias-kuhn.at/) mit l
 
 ## Lokal starten
 
-Node.js 24 verwenden. Nach dem Klonen im Projektverzeichnis ausführen.
+Getestet mit Node.js 24.24.0 und npm 12.2.3. Für Node.js 24 ist mindestens 24.15.0 erforderlich. Nach dem Klonen im Projektverzeichnis ausführen.
 
 ```sh
 npm ci
@@ -15,10 +15,13 @@ npm run dev
 
 ```sh
 npm run verify
+npm audit
 npm run preview
 ```
 
 `verify` führt die Typprüfung, den Build und die Prüfungen unter `scripts/audit-*.mjs` aus. Die produktionsfähigen Dateien liegen in `dist/`. Die Website verwendet absolute Pfade ab dem Domain-Stamm. Die lokale Vorschau befüllt keine externe Hosting-Umgebung.
+
+Die Overrides in `package.json` halten die Astro-Typprüfung mit einer kompatiblen Kombination aus Language Server und astro2tsx lauffähig und verwenden die korrigierte Version von css-what für SVGO. Bei Updates mit `npm ci`, `npm run verify` und `npm audit` prüfen, ob sie entfernt werden können.
 
 Geprüft werden unter anderem die 239 veröffentlichten WordPress-Einträge, der Suchindex, die Archivnavigation, die Anker, die 48 URLs der übergebenen Liste indexierter Seiten, die Sitemap sowie 689 Fotos mit Vorschaudateien.
 
@@ -35,7 +38,7 @@ Geprüft werden unter anderem die 239 veröffentlichten WordPress-Einträge, der
 
 Die Kontaktseite öffnet einen E-Mail-Entwurf im Mailprogramm. Für einen direkten Versand über den Webserver muss ein eigener Versanddienst eingerichtet und getestet werden. Externe Videos und Aktivitäten öffnen sich über Links. Es sind keine Tracking-Skripte oder WordPress-Plugins aktiv. Die Cookie-Seite beschreibt die lokalen Funktionen.
 
-Impressum und Datenschutzerklärung stammen aus dem alten Export. Vor dem Livegang die Angaben zu früher verwendeten Diensten und zur neuen Kontaktfunktion prüfen. Auch der archivierte P2P-Vergleich enthält historische Angaben. Das Hosting, die Weiterleitung alter Sonderpfade und die Auslieferung der 404-Seite sind auf dem Zielserver zu prüfen.
+Impressum, Datenschutzerklärung und Hinweise zum Browserspeicher stehen in `src/components/Legal.astro`. Beim erneuten Import werden die alten WordPress-Texte für diese Seiten übersprungen. Vor dem Livegang die Angaben mit den tatsächlichen Hosting- und E-Mail-Diensten abgleichen, insbesondere die Speicherdauer der Serverprotokolle, mögliche Drittlandtransfers und serverseitig gesetzte Cookies. Der archivierte P2P-Vergleich enthält historische Angaben. Das Hosting, die Weiterleitung alter Sonderpfade und die Auslieferung der 404-Seite sind auf dem Zielserver zu prüfen.
 
 ## Einmaliger Import
 

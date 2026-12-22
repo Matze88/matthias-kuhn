@@ -80,7 +80,8 @@ async function toggle(id) {
   if (saved.has(id)) saved.delete(id);
   else saved.add(id);
   try {
-    localStorage.setItem(storage, JSON.stringify([...saved]));
+    if (saved.size) localStorage.setItem(storage, JSON.stringify([...saved]));
+    else localStorage.removeItem(storage);
   } catch {
     persist = false;
   }

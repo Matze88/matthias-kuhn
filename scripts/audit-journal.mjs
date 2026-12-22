@@ -13,6 +13,11 @@ const sitemap = read('dist/sitemap-0.xml');
 const byPath = new Map(docs.map((e) => [e.path, e]));
 const posts = docs.filter((e) => e.kind === 'post');
 const sourceKeys = new Set(docs.filter((e) => e.wpId).map((e) => e.wpId));
+const legalPages = new Map([
+  ['/impressum/', ['GISA-Zahl', 'Offenlegung']],
+  ['/datenschutzerklaerung/', ['GPX-Dateien', 'Widerspruch', 'Serverprotokoll', 'IONOS SE']],
+  ['/cookie-richtlinie/', ['mk-tourenjournal-favoriten-v1', 'mk-skipflege-v1']],
+]);
 const used = new Set();
 const found = new Set();
 const archive = new Set();
@@ -81,6 +86,14 @@ for (const file of pages) {
       if (photo) used.add(photo[1]);
     }
   }
+  if (legalPages.has(path)) {
+    const body = nodes.find((n) => get(n, 'class') === 'legal');
+    assert.ok(body, 'Missing legal notice on ' + path);
+    const notice = text(body);
+    for (const term of legalPages.get(path)) assert.ok(notice.includes(term), path + ' lacks ' + term);
+    assert.doesNotMatch(notice, /Privacy Shield|Facebook Pixel|Google Analytics|Matomo/i, path);
+    legalPages.delete(path);
+  }
   const entry = byPath.get(path);
   if (!entry) continue;
   assert.equal(pageBody && get(pageBody, 'data-entry'), entry.id, 'Wrong entry at ' + path);
@@ -103,6 +116,7 @@ for (const [target, source] of hashes) {
   const [path, id] = target.split('#');
   assert.ok(idsByPage.get(path)?.has(decodeURIComponent(id)), 'Broken target ' + target + ' on ' + source);
 }
+assert.equal(legalPages.size, 0, 'Missing legal pages');
 assert.equal(archive.size, posts.length, 'News archive omits posts');
 assert.equal(found.size, docs.length);
 for (const key of Object.keys(photos)) {

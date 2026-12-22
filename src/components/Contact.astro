@@ -8,9 +8,8 @@ import Icon from './Icon.astro';
   <label>E-Mail-Adresse (Pflichtfeld)<input type="email" name="email" autocomplete="email" required maxlength="254"/></label>
   <label>Betreff<input name="subject" maxlength="160" /></label>
   <label>Nachricht<textarea name="message" rows="6" maxlength="1800"></textarea></label>
-  <label class="accept"><input type="checkbox" required name="consent" />Sie erklären sich damit einverstanden, dass Ihre Daten zur Bearbeitung ihres Anliegens verwendet werden.</label>
+  <p>Ich verwende deine Angaben, um deine Anfrage zu bearbeiten. <a href="/datenschutzerklaerung/#kontakt">Mehr zum Datenschutz bei Anfragen</a></p>
   <button class="btn primary">Im Mailprogramm öffnen <Icon name="out"/></button>
-  <a href="/datenschutzerklaerung/">Datenschutzerklärung</a>
 </form>
 <script>
   const form=document.querySelector<HTMLFormElement>('.contact');

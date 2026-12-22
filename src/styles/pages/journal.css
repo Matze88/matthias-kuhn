@@ -322,7 +322,7 @@
   font-weight: 700;
   font-size: 0.95rem;
 }
-.contact input:not([type='checkbox']),
+.contact input,
 .contact textarea {
   display: block;
   width: 100%;
@@ -333,23 +333,31 @@
   border-radius: 10px;
   resize: vertical;
 }
-.contact input[type='checkbox'] {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--blue);
-  flex: none;
+.contact p {
+  margin: 0;
+  font-size: .95rem;
+  color: var(--muted);
 }
-.contact .accept {
-  font-weight: 500;
-  display: flex;
-  gap: 0.65rem;
-  align-items: flex-start;
+.legal address {
+  font-style: normal;
+  padding: 1.1rem 1.3rem;
+  margin-bottom: 1rem;
+  background: var(--paper);
+  border-radius: var(--round);
+}
+.legal h2 {
+  scroll-margin-top: 1.5rem;
+}
+.legal .overline {
+  margin-bottom: 1.75rem;
+}
+.legal a {
+  overflow-wrap: anywhere;
 }
 .contact > * {
   min-width: 0;
 }
-.contact .btn,
-.contact > a {
+.contact .btn {
   justify-self: start;
 }
 .interest output,
@@ -415,6 +423,9 @@
     overflow: hidden;
     white-space: nowrap;
     max-width: 45%;
+  }
+  .article-crumbs span[aria-current]:nth-child(2) {
+    max-width: 65%;
   }
   .article-crumbs {
     font-size: 0.78rem;
@@ -552,4 +563,8 @@
     font-size: 0.82rem;
     hyphens: auto;
   }
+}
+.legal code {
+  font-size: .9em;
+  overflow-wrap: anywhere;
 }
