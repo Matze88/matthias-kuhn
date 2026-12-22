@@ -1,12 +1,9 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import featuredData from '../data/featured.json';
 import { preview } from '../data/tours.js';
-import alts from '../data/photo-alts.json';
 import photoData from '../content/photos.json';
 export type Entry = CollectionEntry<'journal'>['data'];
-export const photos: Record<string, (typeof photoData)['18']> = Object.fromEntries(
-  Object.entries(photoData).map(([id, photo]) => [id, { ...photo, alt: photo.alt || (alts as Record<string, string>)[id] || '' }]),
-);
+export const photos: Record<string, (typeof photoData)['18']> = photoData;
 const featured: Record<string, (typeof featuredData)[keyof typeof featuredData]> = featuredData;
 const day = new Intl.DateTimeFormat('de-AT', {
   day: 'numeric',

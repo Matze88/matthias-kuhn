@@ -15,6 +15,12 @@ out = Path('src/content')
 out.mkdir(exist_ok=True)
 featured = json.loads(Path('src/data/featured.json').read_text())
 photos = json.loads((tmp/'photos.json').read_text())
+# Keep the reviewed archive descriptions and credits when repeating this import.
+archive = out/'photos.json'
+if archive.exists():
+    for key, entry in json.loads(archive.read_text()).items():
+        if key in photos:
+            photos[key].update(alt=entry['alt'], caption=entry['caption'])
 parents = {v(c,'wp:category_nicename'): v(c,'wp:category_parent')
            for c in root.findall('channel/wp:category',ns)}
 aliases = {'/sport/werdegang/':'/about/', '/sport/ergebnisse/':'/about/ergebnisse/'}
@@ -148,6 +154,7 @@ def convert(e):
             a = el.find_parent('a')
             if a and '/wp-content/uploads/' in a.get('href',''): a.unwrap()
             if not el.find_parent('a'):
+                el['alt'] = photo['alt'] or alt
                 a=doc.new_tag('a',href=el['src'])
                 a['data-photo']=key
                 el.wrap(a)
@@ -169,6 +176,17 @@ def convert(e):
         for node in list(fig.contents):
             if node is not body: caption.append(node.extract())
         if caption.get_text(strip=True): fig.append(caption)
+    # Two embedded images had their attribution in WordPress's alt field.
+    for link_tag in doc.select('a[data-photo="1195"], a[data-photo="802"]'):
+        key = link_tag['data-photo']
+        if not photos[key]['caption']: continue
+        figure = link_tag.parent
+        if figure.name == 'p': figure.name = 'figure'
+        caption = figure.find('figcaption')
+        if caption is None:
+            caption = doc.new_tag('figcaption')
+            figure.append(caption)
+        caption.string = photos[key]['caption']
     for album in doc.find_all('album'):
         if album.parent.name=='p' and not album.parent.get_text(strip=True):album.parent.unwrap()
         assert album.parent is doc, e['id']
@@ -254,16 +272,9 @@ mobile = {'3424':'3530', '3421':'3531', '3422':'3532', '3423':'3533'}
 assert set(mobile) <= set(panoramas) and set(mobile.values()) == set(crops)
 about['blocks'].append({'photos':panoramas, 'mobilePhotos':mobile})
 home.update(blocks=[], headings=[], description='Touren, Rennen und Reisegeschichten von Matthias Kuhn aus Reutte.')
-# The two crops of each scene share an alternative text.
-for key, alt in {
-    '3424':'Matthias an einem Bergsee vor schneebedeckten Gipfeln',
-    '5214':'Matthias auf dem Mountainbike im Wald',
-    '3422':'Matthias beim Langlaufrennen vor verschneiten Häusern',
-    '3423':'Langlauf im Gegenlicht auf einer verschneiten Loipe',
-    '3421':'Matthias mit blauer Mütze vor einem bewaldeten Hang',
-}.items():
-    photos[key]['alt'] = alt
-    if key in mobile: photos[mobile[key]]['alt'] = alt
+# Desktop and mobile show different crops of the same photograph.
+for key, crop in mobile.items():
+    photos[crop]['alt'] = photos[key]['alt']
 save('journal.json',docs)
 save('photos.json',{k:{a:x[a] for a in ('alt','caption','width','height','small')} for k,x in photos.items()})
 save('indexed.json',sorted({urlsplit(x['URL']).path for x in cov}))

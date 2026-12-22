@@ -45,7 +45,7 @@ $('.place').onclick = $('.film').onclick = () => {
     collections[f.id].map(([key, alt]) => ({
       src: picture(key), thumb: preview(key, 120),
       alt,
-      caption: alt + (f.id === 'pitz' ? ' · Foto vom Tourismusverband Pitztal' : ''),
+      caption: f.id === 'pitz' ? 'Foto vom Tourismusverband Pitztal' : '',
     })),
   );
 };

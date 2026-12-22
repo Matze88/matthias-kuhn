@@ -9,7 +9,9 @@ function show(n) {
   $('#photo').src = item.src;
   $('#photo').alt = item.alt;
   $('#position').textContent = index + 1 + ' / ' + album.length;
-  $('#caption').textContent = item.caption || item.alt;
+  const caption = $('#caption');
+  caption.textContent = item.caption?.trim() || '';
+  caption.hidden = !caption.textContent;
   const all = $$('button', thumbs);
   all.forEach((b, i) => {
     if (i === index) b.setAttribute('aria-current', 'true');

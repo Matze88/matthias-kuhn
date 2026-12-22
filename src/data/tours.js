@@ -135,25 +135,25 @@ export const tours = [
 export const tourBy = (id) => tours.find((t) => t.id === id);
 export const collections = {
   muenchen: [
-    ['lake', 'Früh am See, auf dem Weg nach Bayern'],
-    ['31', 'Mit dem RC Reutte unterwegs'],
-    ['crew', 'Ein kurzer Stopp mit der Gruppe'],
-    ['pier', 'Eine Pause am Wasser'],
-    ['rest', 'Angekommen an der Kugler Alm'],
+    ['lake', 'Rennradfahrer am spiegelglatten Plansee in der Morgensonne'],
+    ['31', 'Radgruppe des RC Reutte in der Morgensonne auf der Fahrt nach München'],
+    ['crew', 'Gruppenfoto des RC Reutte mit den Rennrädern auf der Fahrt nach München'],
+    ['pier', 'Badesteg am See auf der Radtour von Reutte nach München'],
+    ['rest', 'Einkehr des RC Reutte im Biergarten der Kugler Alm'],
   ],
   sardinien: [
-    ['25', 'Auf dem Weg von Cala Fuili zur Cala Luna'],
-    ['26', 'Cala Fuili'],
-    ['27', 'Cala Luna'],
-    ['28', 'Cala Goloritzé'],
-    ['29', 'Cala Mariolu'],
+    ['25', 'Blick vom Wanderweg zwischen Cala Fuili und Cala Luna auf die Steilküste'],
+    ['26', 'Die Bucht Cala Fuili von oben im Sonnenlicht'],
+    ['27', 'Blick aus einer Höhle der Cala Luna auf das Meer'],
+    ['28', 'Abstieg zwischen den Felsen zum weißen Strand der Cala Goloritzé'],
+    ['29', 'Badegäste am Fuß der hellen Felswand der Cala Mariolu'],
   ],
   pitz: [
-    ['ski', 'Das Feld im Pitztal'],
-    ['start', 'Am Start'],
-    ['snow', 'Die Loipe im Tal'],
-    ['finish', 'Im Ziel'],
-    ['23', 'Platz drei in der Altersklasse'],
+    ['ski', 'Das Feld der Pitz Nordics aus der Vogelperspektive'],
+    ['start', 'Start der Pitz Nordics unter dem gelben Torbogen'],
+    ['snow', 'Langlaufstrecke neben dem Bach im verschneiten Pitztal'],
+    ['finish', 'Langläufer zwischen den roten Pitztal-Säulen im Ziel der Pitz Nordics'],
+    ['23', 'Dritter Platz in der Altersklasse auf dem Podest der Pitz Nordics'],
   ],
 };
 export const slides = [

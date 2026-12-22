@@ -36,7 +36,7 @@ const title = post && ['Frohe Weihnachten','Pustertaler Skimarathon'].includes(e
 const metadata = {
   title, description: descriptions[e.path] || e.description,
   image: e.path === '/about/' ? '/design/9.webp' : image ? photoURL(image) : undefined,
-  imageAlt: e.path === '/about/' ? 'Matthias Kuhn in den Bergen' : image ? photos[image]?.alt || photos[image]?.caption || title : undefined,
+  imageAlt: e.path === '/about/' ? 'Matthias Kuhn in den Bergen' : image ? photos[image]?.alt : undefined,
 };
 const schema=[createBreadcrumbSchema(crumbs)];
 if(post) schema.push(createArticleSchema({...metadata,path:e.path,published:new Date(e.published),modified:new Date(lastModified(e)),authorName:site.name}));
@@ -66,11 +66,11 @@ if(e.path==='/about/') schema.push({
       {cover&&<figure class:list={['article-cover',{'project-cover':e.id==='projektzeiten','small-cover':cover.width<680}]} data-reveal>
         <img src={photoURL(e.cover)}
           srcset={cover.width>cover.small ? photoURL(e.cover,true)+' '+cover.small+'w, '+photoURL(e.cover)+' '+cover.width+'w' : undefined}
-          sizes="(max-width: 600px) 90vw, (max-width: 1400px) 88vw, 1240px" alt={cover.alt||cover.caption||e.title} width={cover.width} height={cover.height} fetchpriority="high"/>
+          sizes="(max-width: 600px) 90vw, (max-width: 1400px) 88vw, 1240px" alt={cover.alt} width={cover.width} height={cover.height} fetchpriority="high"/>
         <a class="btn glass" data-photo={e.cover} href={photoURL(e.cover)} aria-label={numPhotos + (numPhotos===1?' Foto':' Fotos')+' – Bildergalerie öffnen'}>
           <Icon name="camera"/>{numPhotos} {numPhotos===1?'Foto':'Fotos'}
         </a>
-        {(cover.caption||e.id==='pitz')&&<figcaption>{cover.caption}{e.id==='pitz'&&' · Foto vom Tourismusverband Pitztal'}</figcaption>}
+        {(cover.caption||e.id==='pitz')&&<figcaption>{cover.caption || 'Foto vom Tourismusverband Pitztal'}</figcaption>}
       </figure>}
       <div class:list={['article-layout',{'single-column':!headings.length&&!tour}]}>
         {(headings.length>0||tour)&&<aside class="article-sidebar">

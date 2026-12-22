@@ -2,13 +2,19 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { parse, parseFragment } from 'parse5';
 import { siteConfig } from '../src/config/site.mjs';
-import { tours } from '../src/data/tours.js';
+import { collections, tours } from '../src/data/tours.js';
 import { lookup, prepareIndex } from '../src/scripts/search.js';
 
 const read = (file) => readFileSync(file, 'utf8');
 const parseJSON = (file) => JSON.parse(read(file));
 const docs = parseJSON('src/content/journal.json');
 const photos = parseJSON('src/content/photos.json');
+for (const [id, photo] of Object.entries(photos)) {
+  assert.ok(photo.alt?.trim(), 'Missing archive alt text for ' + id);
+}
+for (const items of Object.values(collections)) {
+  for (const [key, alt] of items) assert.ok(alt?.trim(), 'Missing homepage gallery alt text for ' + key);
+}
 const indexed = parseJSON('src/content/indexed.json');
 const search = parseJSON('dist/suche.json');
 const sitemap = read('dist/sitemap-0.xml');
@@ -177,10 +183,24 @@ for (const file of pages) {
   if (!entry) continue;
   assert.equal(pageBody && get(pageBody, 'data-entry'), entry.id, 'Wrong entry at ' + path);
   found.add(entry.id);
+  // The home and journal indexes also use data-entry, but their linked thumbnails are decorative.
+  for (const img of pageBody.tagName === 'article' ? walk(pageBody) : []) {
+    if (img.tagName !== 'img') continue;
+    const id = get(img, 'src')?.match(/^\/fotos\/(\d+)(?:-s)?\.webp$/)?.[1];
+    if (!id) continue;
+    const alt = get(img, 'alt');
+    assert.ok(alt?.trim(), 'Missing article image description ' + id + ' on ' + path);
+    // Images linking to another site describe their destination.
+    const parent = img.parentNode;
+    if (parent.tagName === 'a' && !get(parent, 'data-photo')) continue;
+    assert.equal(alt, photos[id]?.alt, 'Outdated alt text for ' + id + ' on ' + path);
+  }
   const rendered = normalized(pageBody);
   for (const block of entry.blocks) {
     if (block.html)
       assert.ok(rendered.includes(normalized(parseFragment(block.html))), 'Missing imported text on ' + path);
+    for (const [key, crop] of Object.entries(block.mobilePhotos || {}))
+      assert.equal(photos[key].alt, photos[crop].alt, 'Inconsistent alt text for crop ' + crop);
     for (const key of block.photos || [])
       assert.ok(html.includes('data-photo="' + key + '"'), 'Missing gallery image ' + key + ' on ' + path);
   }

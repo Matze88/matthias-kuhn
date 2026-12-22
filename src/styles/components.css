@@ -1874,6 +1874,9 @@ dialog::backdrop {
   margin: 12px 24px;
   text-align: center;
 }
+#caption[hidden] + #thumbs {
+  margin-top: 12px;
+}
 #thumbs {
   display: flex;
   align-items: center;
