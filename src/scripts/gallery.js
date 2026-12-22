@@ -53,14 +53,16 @@ for (const el of $$('[data-photo]'))
   el.addEventListener('click', (e) => {
     if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
     e.preventDefault();
-    const container = el.closest('article,.archive-intro');
+    const container = el.closest('article');
     const unique = new Map();
     for (const a of $$('[data-photo]', container)) {
       const group = a.closest('figure') || a;
       const id = a.dataset.photo;
+      const source = $('source[data-mobile-photo]', group);
+      const key = source && matchMedia(source.media).matches ? source.dataset.mobilePhoto : id;
       const alt = $('img', group).alt;
       const caption = $('figcaption', group)?.textContent;
-      if (!unique.has(id)) unique.set(id, { src: a.href, alt, caption, thumb: '/fotos/' + id + '-s.webp' });
+      if (!unique.has(id)) unique.set(id, { src: key === id ? a.href : '/fotos/' + key + '.webp', alt, caption, thumb: '/fotos/' + key + '-s.webp' });
     }
     gallery(
       $('.article-title', container)?.textContent || 'Aus dem Archiv',

@@ -23,7 +23,10 @@ const journal = defineCollection({
     blocks: z.array(
       z.union([
         z.object({ html: z.string() }),
-        z.object({ photos: z.array(z.string().regex(/^\d+$/)).min(1) }),
+        z.object({
+          photos: z.array(z.string().regex(/^\d+$/)).min(1),
+          mobilePhotos: z.record(z.string(), z.string().regex(/^\d+$/)).optional(),
+        }),
       ]),
     ),
   }),

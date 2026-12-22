@@ -8,11 +8,19 @@ const {entry}=Astro.props;
   <div class:list={['article-gallery',{'single-photo':block.photos.length===1}]} data-reveal>
     {block.photos.map((key,i)=>{
       const photo=photos[key];
+      const mobileKey=block.mobilePhotos?.[key];
+      const mobile=mobileKey && photos[mobileKey];
+      const sizes=block.mobilePhotos ? '(max-width: 600px) 90vw, '+(i===0?'736px':'362px') : '(max-width: 700px) 46vw, 360px';
       const alt=photo.alt || photo.caption || entry.title+' · Foto '+(i+1);
       return <figure class="gallery-tile">
         <div class="gallery-frame">
+          <picture>
+          {mobileKey && mobile && <source media="(max-width: 600px)" data-mobile-photo={mobileKey}
+            srcset={photoURL(mobileKey,true)+' '+mobile.small+'w, '+photoURL(mobileKey)+' '+mobile.width+'w'}
+            sizes="90vw" width={mobile.width} height={mobile.height}/>}
           <img src={photoURL(key,true)} srcset={photo.width>photo.small?photoURL(key,true)+' '+photo.small+'w, '+photoURL(key)+' '+photo.width+'w':undefined}
-           sizes="(max-width: 700px) 46vw, 360px" width={photo.width} height={photo.height} loading="lazy" alt={alt}/>
+           sizes={sizes} width={photo.width} height={photo.height} loading="lazy" alt={alt}/>
+          </picture>
           <a class="gallery-open" data-photo={key} href={photoURL(key)} aria-label={alt+' vergrößern'}><span><Icon name="expand"/></span></a>
         </div>
         {photo.caption&&<figcaption>{photo.caption}</figcaption>}

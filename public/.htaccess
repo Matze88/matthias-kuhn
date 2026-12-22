@@ -1,0 +1,13 @@
+ErrorDocument 404 /404.html
+RewriteEngine On
+
+# Removed pages with no equivalent replacement.
+RewriteRule ^(?:zinseszinsrechner|p2p-kredite-vergleich-oesterreich)/?$ - [G,L]
+
+# Consolidate old WordPress archives directly, including numbered pages.
+RewriteRule ^(?:news|category/news)(?:/page/[0-9]+)?/?$ /journal/ [R=301,L]
+RewriteRule ^journal/page/[0-9]+/?$ /journal/ [R=301,L]
+RewriteRule ^category/bilder(?:/page/[0-9]+)?/?$ /journal/bilder/ [R=301,L]
+RewriteRule ^category/(projekte(?:/[a-z0-9_-]+)?)(?:/page/[0-9]+)?/?$ /$1/ [R=301,L]
+RewriteRule ^(tag/[a-z0-9_-]+|journal/bilder|projekte(?:/[a-z0-9_-]+)?)/page/[0-9]+/?$ /$1/ [R=301,L]
+RewriteRule ^feed/?$ /feed.xml [R=301,L]

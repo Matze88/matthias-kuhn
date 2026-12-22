@@ -23,15 +23,15 @@ npm run preview
 
 Die Overrides in `package.json` halten die Astro-Typprüfung mit einer kompatiblen Kombination aus Language Server und astro2tsx lauffähig und verwenden die korrigierte Version von css-what für SVGO. Bei Updates mit `npm ci`, `npm run verify` und `npm audit` prüfen, ob sie entfernt werden können.
 
-Geprüft werden unter anderem die 239 veröffentlichten WordPress-Einträge, der Suchindex, die Archivnavigation, die Anker, die 48 URLs der übergebenen Liste indexierter Seiten, die Sitemap sowie 689 Fotos mit Vorschaudateien.
+Geprüft werden unter anderem die 237 übernommenen WordPress-Einträge, der Suchindex, die Archivnavigation, die Anker, die 48 URLs der übergebenen Liste indexierter Seiten, die Sitemap sowie 689 Fotos mit Vorschaudateien.
 
 ## Inhalte und Funktionen
 
-- In `src/content/journal.json` stehen die 227 Beiträge und 12 Seiten. `src/content.config.ts` definiert das Schema. Die originale WordPress-ID steht in `wpId`. Der Pfad in `path` ist die bisherige öffentliche URL ohne Domain. Neue Einträge benötigen eine eindeutige ID und einen Pfad, aber keine WordPress-ID.
+- In `src/content/journal.json` stehen die 227 Beiträge und 10 Seiten. `src/content.config.ts` definiert das Schema. Die originale WordPress-ID steht in `wpId`. Der Pfad in `path` ist die aktuelle öffentliche URL ohne Domain. Neue Einträge benötigen eine eindeutige ID und einen Pfad, aber keine WordPress-ID.
 - Die Inhaltsblöcke enthalten kontrolliertes HTML oder geordnete Foto-IDs. HTML wird beim Build direkt ausgegeben. Nur geprüfte redaktionelle Inhalte einfügen. `src/content/photos.json` enthält Maße, Alternativtexte und Bildunterschriften.
-- Die Startseite und die News-Übersicht haben eigene Layouts. Der ursprüngliche Einführungstext und die neun alten Startbilder sind am Ende der ersten Archivseite unter `/news/` im Abschnitt „Meine Anfänge und Fotos aus dem Archiv“ erreichbar. Die übrigen Seiten und Artikel verwenden die gemeinsamen Komponenten in `src/components/`.
+- Die Startseite zeigt sechs aktuelle Beiträge. Die neun früheren Startbilder sind unter `/about/#sportbilder` als fünf Panoramen mit vier alternativen Bildausschnitten für Smartphones eingebunden. Die übrigen Seiten und Artikel verwenden die gemeinsamen Komponenten in `src/components/`.
 - `src/data/featured.json` enthält die ausgewählten Teaser aus dem Entwurf. Die Touren, Streckendaten und Titelgeschichten stehen in `src/data/tours.js`. Die Themenfilter ergänzen die ursprünglichen Kategorien und Schlagwörter.
-- Das Archiv liegt unter `/news/`. Der RSS-Feed unter `/feed.xml` enthält die jüngsten 20 Beiträge. Die Volltextsuche lädt `/suche.json` bei Bedarf. Merkliste und Skipflege-Checkliste verwenden den lokalen Browserspeicher. GPX-Dateien werden im geöffneten Tab verarbeitet.
+- Unter `/journal/` stehen alle Beiträge als HTML-Links bereit. Mit JavaScript erscheinen jeweils zwölf Beiträge, mit Themenfiltern und Volltextsuche. Projekte, Bilder und Schlagwörter haben jeweils eine eigene Übersicht ohne nummerierte Folgeseiten. Der RSS-Feed unter `/feed.xml` enthält die jüngsten 20 Beiträge. Die Volltextsuche lädt `/suche.json` bei Bedarf. Merkliste und Skipflege-Checkliste verwenden den lokalen Browserspeicher. GPX-Dateien werden im geöffneten Tab verarbeitet.
 - `scripts/assets.mjs` liest beim Astro-Start die lokalen Schriften, Logos und Titelbilder aus der freigegebenen HTML-Vorlage unter `design/` und entpackt die WebP-Archive aus `media/`. Deshalb gehören beide Verzeichnisse zum Projekt. Die erzeugten Verzeichnisse `public/fotos/` und `public/design/` sind vom Git-Stand ausgeschlossen.
 
 ## Strecken und Höhenprofile
@@ -46,7 +46,16 @@ Originalaufzeichnungen nur außerhalb des Repositories verarbeiten. Start- und Z
 
 Die Kontaktseite öffnet einen E-Mail-Entwurf im Mailprogramm. Für einen direkten Versand über den Webserver muss ein eigener Versanddienst eingerichtet und getestet werden. Externe Videos und Aktivitäten öffnen sich über Links. Es sind keine Tracking-Skripte oder WordPress-Plugins aktiv. Die Cookie-Seite beschreibt die lokalen Funktionen.
 
-Impressum, Datenschutzerklärung und Hinweise zum Browserspeicher stehen in `src/components/Legal.astro`. Beim erneuten Import werden die alten WordPress-Texte für diese Seiten übersprungen. Für IONOS Webhosting Premium (Vertragsbeginn 2008) sind anonymisierte IP-Adressen und bis zu acht Wochen Aufbewahrung der Zugriffsprotokolle hinterlegt. Bei einem Tarifwechsel die [IONOS-Hinweise zu Logdateien](https://www.ionos.de/hilfe/hosting/log-dateien/hinweise-zu-logdateien/) erneut abgleichen. Vor dem Livegang mögliche Drittlandtransfers und serverseitig gesetzte Cookies prüfen. Der archivierte P2P-Vergleich enthält historische Angaben. Das Hosting, die Weiterleitung alter Sonderpfade und die Auslieferung der 404-Seite sind auf dem Zielserver zu prüfen.
+Impressum, Datenschutzerklärung und Hinweise zum Browserspeicher stehen in `src/components/Legal.astro`. Beim erneuten Import werden die alten WordPress-Texte für diese Seiten übersprungen. Für IONOS Webhosting Premium (Vertragsbeginn 2008) sind anonymisierte IP-Adressen und bis zu acht Wochen Aufbewahrung der Zugriffsprotokolle hinterlegt. Bei einem Tarifwechsel die [IONOS-Hinweise zu Logdateien](https://www.ionos.de/hilfe/hosting/log-dateien/hinweise-zu-logdateien/) erneut abgleichen. Vor dem Livegang mögliche Drittlandtransfers und serverseitig gesetzte Cookies prüfen. Das Hosting, die Weiterleitung alter Sonderpfade und die Auslieferung der 404-Seite sind auf dem Zielserver zu prüfen.
+
+## URL-Umstellung auf Apache
+
+Beim Upload die versteckte Datei `dist/.htaccess` ins Web-Stammverzeichnis übernehmen. Bestehende Hosting-Regeln vorher abgleichen und die neuen Regeln vor einem etwaigen WordPress-Catch-all einsetzen. Die Regeln benötigen `mod_rewrite` und die Freigabe für `FileInfo`. Die Astro-Vorschau wertet sie nicht aus.
+
+- `/news/` und `/category/news/` führen direkt auf `/journal/`.
+- `/category/projekte/` wird zu `/projekte/`. Unterprojekte behalten ihren Slug. `/category/bilder/` wird zu `/journal/bilder/`.
+- Nummerierte Archiv- und Schlagwortseiten leiten mit HTTP 301 auf die passende Übersicht. Der frühere Feed unter `/feed/` führt auf `/feed.xml`.
+- Die beiden entfernten Finanzseiten liefern HTTP 410. Die historische Liste in `src/content/indexed.json` bleibt für die Weiterleitungstests erhalten.
 
 ## Einmaliger Import
 

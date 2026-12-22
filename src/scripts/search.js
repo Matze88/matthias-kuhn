@@ -70,4 +70,3 @@ export function visual(s) {
   img.src = s.image;
   return img;
 }
-export const refresh = () => document.dispatchEvent(new Event('journal:refresh'));

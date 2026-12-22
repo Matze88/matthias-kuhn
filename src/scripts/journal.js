@@ -102,7 +102,6 @@ async function toggle(id) {
 function menu() {
   const links = [
     ...$$('.site-nav a').map((a) => [a.getAttribute('href'), a.textContent]),
-    ['/news/', 'Alle Beiträge'],
     ['/sponsoren/', 'Sponsoren'],
     ['/webdesign/', 'Webdesign'],
     ['/kontakt/', 'Kontakt'],
@@ -177,7 +176,7 @@ async function openPanel(type) {
     else savedList(index);
   } catch {
     content.innerHTML =
-      '<p>Das Journal konnte nicht geladen werden.</p><a href="/news/" class="inline">Zum Archiv</a>';
+      '<p>Das Journal konnte nicht geladen werden.</p><a href="/journal/" class="inline">Zum Journal</a>';
   }
 }
 $$('dialog').forEach((d) => {
@@ -221,11 +220,11 @@ function track() {
     ? sections.filter((s) => s.getBoundingClientRect().top <= marker).at(-1)?.id || 'start'
     : location.pathname.startsWith('/about/')
       ? 'ueber-mich'
-      : article?.querySelector('.article-byline') || $('.archive')
+      : article?.querySelector('.article-byline') || $('[data-archive]')
         ? 'blog'
         : '';
   for (const a of nav) {
-    if (a.hash === '#' + (current === 'sponsoren' ? 'ueber-mich' : current))
+    if (current === 'blog' ? a.pathname === '/journal/' : a.hash === '#' + (current === 'sponsoren' ? 'ueber-mich' : current))
       a.setAttribute('aria-current', 'location');
     else a.removeAttribute('aria-current');
   }
@@ -254,10 +253,6 @@ function schedule() {
 addEventListener('scroll', schedule, { passive: true });
 addEventListener('resize', schedule);
 motion.addEventListener('change', schedule);
-document.addEventListener('journal:refresh', () => {
-  sync();
-  watch();
-});
 sync();
 watch();
 track();

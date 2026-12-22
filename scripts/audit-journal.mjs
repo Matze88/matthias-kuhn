@@ -61,7 +61,7 @@ function normalized(node) {
   return text(node).replace(/\s+/gu, '');
 }
 
-assert.equal(sourceKeys.size, 239, 'Expected 239 original WordPress entries');
+assert.equal(sourceKeys.size, 237, 'Expected 237 retained WordPress entries');
 assert.equal(posts.filter((e) => e.wpId).length, 227);
 assert.equal(byPath.size, docs.length, 'Duplicate URLs');
 assert.deepEqual(search.map((s) => s.url).sort(), posts.map((e) => e.path).sort(), 'Incomplete search index');
@@ -75,11 +75,54 @@ assert.ok(lookup(index, 'vasaloppet 2018', 'Langlauf').some(
   (item) => item.url === '/2018/03/vasaloppet-2018-rennbericht/',
 ));
 assert.ok(lookup(index, 'vasa', 'Rennrad').every((item) => item.cat === 'Rennrad'));
-for (const path of indexed)
-  assert.ok(existsSync('dist' + path + 'index.html'), 'Missing indexed path ' + path);
+// Check the public build against the historical Search Console inventory.
+const htaccess = read('dist/.htaccess');
+assert.equal(htaccess, read('public/.htaccess'));
+const rules = htaccess.split(/\r?\n/).filter(line => line.startsWith('RewriteRule ')).map(line => {
+  const [, pattern, target, flags] = line.split(' ');
+  return { regex: new RegExp(pattern), target, flags };
+});
+const ruleFor = path => rules.find(({regex}) => regex.test(path.slice(1)));
+const gone = ['/zinseszinsrechner/', '/p2p-kredite-vergleich-oesterreich/'];
+for (const path of gone) {
+  assert.match(ruleFor(path)?.flags || '', /\bG\b/, path);
+  assert.ok(!existsSync('dist' + path + 'index.html') && !sitemap.includes(siteConfig.url + path));
+}
+const redirects = new Map([
+  ['/news/', '/journal/'], ['/news/page/38/', '/journal/'], ['/journal/page/2/', '/journal/'],
+  ['/category/news/', '/journal/'], ['/category/bilder/page/3/', '/journal/bilder/'],
+  ['/category/projekte/page/2/', '/projekte/'], ['/category/projekte/vasa2014/page/3/', '/projekte/vasa2014/'],
+  ['/tag/wettkampf/page/9/', '/tag/wettkampf/'], ['/feed/', '/feed.xml'],
+]);
+for (const path of indexed) {
+  if (gone.includes(path)) continue;
+  const target = path.replace(/page\/\d+\/$/, '').replace(/^\/(?:category\/)?news\/$/, '/journal/')
+    .replace(/^\/category\/projekte\//, '/projekte/');
+  if (path !== target) redirects.set(path, target);
+  else assert.ok(existsSync('dist' + path + 'index.html'), 'Missing indexed path ' + path);
+}
+for (const [path, target] of redirects) {
+  const rule = ruleFor(path);
+  assert.ok(rule?.flags.includes('R=301'), 'Missing permanent redirect ' + path);
+  assert.equal(path.slice(1).replace(rule.regex, rule.target), target, path);
+  assert.ok(!ruleFor(target) && existsSync('dist' + target + (target.endsWith('/') ? 'index.html' : '')), target);
+}
+assert.doesNotMatch(sitemap, /matthias-kuhn\.at\/(?:news|category)\/|\/page\/\d+\//);
+assert.equal((read('dist/feed.xml').match(/<item>/g) || []).length, 20);
 for (const file of pages) {
   const path = '/' + file.replace(/index\.html$/, '');
   const html = read('dist/' + file);
+  assert.ok(!ruleFor(path), 'Generated page shadowed by a rewrite ' + path);
+  assert.ok(html.includes('href="/journal/"'), 'Missing journal link on ' + path);
+  if (path === '/') assert.equal((html.match(/class="post"/g) || []).length, 6);
+  if (path === '/journal/') {
+    assert.doesNotMatch(html, /class="(?:archive-intro|archive-tools|pagination|more-row)"|<a [^>]*href="\/feed.xml"/);
+    assert.ok(html.includes('id="topics"') && html.includes('id="query"'));
+  }
+  if (path === '/about/') {
+    for (const id of ['3424','5214','3422','3423','3421','3530','3531','3532','3533'])
+      assert.ok(html.includes('/fotos/' + id + '-s.webp'), 'Missing biography photo ' + id);
+  }
   const doc = parse(html);
   const nodes = [...walk(doc)];
   const ids = new Set();
@@ -104,7 +147,7 @@ for (const file of pages) {
       assert.ok(href && !/^javascript:/i.test(href), 'Invalid href on ' + path);
       const u = new URL(href, siteConfig.url + path);
       if (u.origin === siteConfig.url && u.hash) hashes.set(u.pathname + u.hash, path);
-      if (path.startsWith('/news/') && byPath.get(href)?.kind === 'post') archive.add(href);
+      if (path === '/journal/' && byPath.get(href)?.kind === 'post') archive.add(href);
     }
     const refs = [get(n, 'src'), ...(get(n, 'srcset') || '').split(',').map((s) => s.trim().split(' ')[0])];
     if (n.tagName === 'link' && ['icon', 'preload', 'alternate', 'stylesheet'].includes(get(n, 'rel')))
@@ -131,12 +174,7 @@ for (const file of pages) {
   assert.equal(pageBody && get(pageBody, 'data-entry'), entry.id, 'Wrong entry at ' + path);
   found.add(entry.id);
   const rendered = normalized(pageBody);
-  if (path === '/') assert.doesNotMatch(html, /class="archive-intro/);
-  const intro = nodes.find((n) => get(n, 'data-archive-intro'));
-  if (path === '/news/') assert.equal(intro && get(intro, 'data-archive-intro'), byPath.get('/').id);
-  const blocks = path === '/' ? [] : entry.blocks;
-  const introBlocks = intro ? byPath.get('/').blocks : [];
-  for (const block of [...blocks, ...introBlocks]) {
+  for (const block of entry.blocks) {
     if (block.html)
       assert.ok(rendered.includes(normalized(parseFragment(block.html))), 'Missing imported text on ' + path);
     for (const key of block.photos || [])
@@ -154,7 +192,7 @@ for (const [target, source] of hashes) {
   assert.ok(idsByPage.get(path)?.has(decodeURIComponent(id)), 'Broken target ' + target + ' on ' + source);
 }
 assert.equal(legalPages.size, 0, 'Missing legal pages');
-assert.equal(archive.size, posts.length, 'News archive omits posts');
+assert.equal(archive.size, posts.length, 'Journal omits posts');
 assert.equal(found.size, docs.length);
 for (const key of Object.keys(photos)) {
   assert.ok(used.has(key), 'Missing original image ' + key);

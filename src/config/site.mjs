@@ -25,7 +25,7 @@ export const siteConfig = {
     { href: '/#start', label: 'Entdecken' },
     { href: '/#touren', label: 'Touren' },
     { href: '/#rechner', label: 'Tourenrechner' },
-    { href: '/#blog', label: 'Journal' },
+    { href: '/journal/', label: 'Journal' },
     { href: '/#ueber-mich', label: 'Über mich' },
   ],
   indexing: { excludeFromSitemap: ['/404.html', '/impressum/', '/datenschutzerklaerung/'] },

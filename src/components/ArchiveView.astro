@@ -1,51 +1,42 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BodyContent from './BodyContent.astro';
 import PostCard from './PostCard.astro';
 import Icon from './Icon.astro';
-import {entries, pagePath, type Archive} from '../lib/journal';
-interface Props {archive:Archive}
-const {base,label,total,page,items,count}=Astro.props.archive;
-const all=base==='/news/';
-const intro=all && page===1 ? (await entries()).find(e=>e.path==='/') : undefined;
-const type=all?'Archiv':base.startsWith('/tag/')?'Schlagwort':'Kategorie';
-const pages=Array.from({length:total},(_,i)=>i+1).filter(n=>n===1||n===total||Math.abs(n-page)<=1);
-const url=(n:number)=>pagePath(base,n);
-const title=label+(page>1?' – Seite '+page:'');
+import { createBreadcrumbSchema } from '../lib/seo';
+import type { Archive, Entry } from '../lib/journal';
+
+interface Props { archive: Archive; journal: Entry }
+const { archive: { base, label, items }, journal } = Astro.props;
+const all = base === journal.path;
+const crumbs = [{name: 'Startseite', path: '/'}];
+if (!all) crumbs.push({name: 'Journal', path: journal.path});
+if (base.startsWith('/projekte/') && base !== '/projekte/') crumbs.push({name: 'Projekte', path: '/projekte/'});
+const current = {name: all ? 'Journal' : label, path: base};
+const description = all ? journal.description : label + ' im Journal von Matthias Kuhn · ' + items.map(e=>e.title).join(' · ').slice(0, 110);
+const topics = ['Alle', 'Rennrad', 'Langlauf', 'Laufen', 'MTB', 'Reisen', 'Digital', 'Sonstiges'];
 ---
-<BaseLayout title={title} description={title+' · '+items.map(e=>e.title).join(' · ').slice(0,125)}>
-  <section class="wrap archive" data-entry={all&&page===1?'wp-3431':undefined}>
+<BaseLayout title={label} description={description} structuredData={createBreadcrumbSchema([...crumbs, current])}>
+  <section class="wrap archive" data-archive data-entry={all ? journal.id : undefined}>
     <nav class="article-crumbs" aria-label="Brotkrümelnavigation">
-      <a href="/">Startseite</a> / {!all&&<><a href="/news/">Journal</a> / </>}<span aria-current="page">{type}</span>
+      {crumbs.map(c => <><a href={c.path}>{c.name}</a> / </>)}<span aria-current="page">{current.name}</span>
     </nav>
     <div class="heading">
-      <div>
-        <p class="eyebrow">{count} {count===1?'Beitrag':'Beiträge'} · Seite {page} von {total}</p>
-        <h1>{label}<span>.</span></h1>
-      </div>
-      <button class="more" data-open="search" aria-haspopup="dialog"><Icon name="search"/>Journal durchsuchen</button>
+      <h1>{label}<span>.</span></h1>
+      {all ? <label class="field" hidden><Icon name="search"/><input id="query" type="search" placeholder="Journal durchsuchen" aria-label="Journal durchsuchen"/></label>
+        : <a class="inline" href={journal.path}>Zum Journal <Icon name="right"/></a>}
     </div>
-    <div class="grid">{items.map((entry,i)=><PostCard entry={entry} i={i}/>)}</div>
-    {total>1&&<nav class="pagination" aria-label="Archivseiten">
-      {page>1&&<a href={url(page-1)} rel="prev" aria-label="Neuere Beiträge"><Icon name="left"/></a>}
-      {pages.map((n,i)=><>
-        {i>0&&n>pages[i-1]+1&&<span>…</span>}
-        <a href={url(n)} aria-label={'Seite '+n} aria-current={page===n?'page':undefined}>{n}</a>
-      </>)}
-      {page < total && <a href={url(page+1)} rel="next" aria-label="Ältere Beiträge"><Icon name="right"/></a>}
-    </nav>}
-    {all&&page===1&&<nav class="archive-tools" aria-label="Weitere Seiten">
-      <a class="inline" href="/about/ergebnisse/">Ergebnisse <Icon name="right"/></a>
-      <a class="inline" href="/zinseszinsrechner/">Zinseszinsrechner <Icon name="right"/></a>
-      <a class="inline" href="/p2p-kredite-vergleich-oesterreich/">P2P-Vergleich aus dem Archiv <Icon name="right"/></a>
-    </nav>}
-    <div class="more-row">
-      <a class="inline" href="/#blog">Nach Thema filtern <Icon name="right"/></a>
-      <a class="inline" href="/feed.xml">RSS-Feed <Icon name="out"/></a>
+    <div class="archive-line">
+      {all && <div class="tabs" id="topics" role="group" aria-label="Nach Thema filtern" hidden>
+        {topics.map(topic => <button aria-pressed={topic==='Alle'}>{topic}</button>)}
+      </div>}
+      <small id="hits" aria-live="polite">{items.length} {items.length===1?'Beitrag':'Beiträge'}</small>
     </div>
-    {intro&&<details class="archive-intro">
-      <summary>Meine Anfänge und Fotos aus dem Archiv</summary>
-      <div class="article-prose" data-archive-intro={intro.id}><BodyContent entry={intro} /></div>
-    </details>}
+    <p id="search-status" role="status" hidden></p>
+    <div class="grid" id="posts">{items.map((entry,i) => <PostCard entry={entry} i={i} archive/>)}</div>
+    <div class="empty" id="empty" hidden>
+      <span></span> <button class="inline" id="reset"></button>
+    </div>
+    <button id="more" class="more" aria-controls="posts" hidden>Mehr Beiträge <Icon name="plus"/></button>
   </section>
+  <script src="../scripts/archive.js"></script>
 </BaseLayout>

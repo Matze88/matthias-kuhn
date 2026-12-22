@@ -51,10 +51,16 @@ export function searchEntry(e: Entry) {
   };
 }
 export async function entries() {
-  return (await getCollection('journal')).map((x) => x.data).sort((a, b) => b.date.localeCompare(a.date));
+  // Keep the WordPress taxonomy in the import and expose only canonical public links.
+  return (await getCollection('journal')).map(({data}) => ({
+    ...data,
+    terms: data.terms.filter(t => t.path !== '/category/news/').map(t => ({
+      ...t, path: t.path === '/category/bilder/' ? '/journal/bilder/' : t.path.replace(/^\/category\//, '/'),
+    })),
+  })).sort((a, b) => b.date.localeCompare(a.date));
 }
 export function related(current: Entry, posts: Entry[]) {
-  const tags = new Set(current.terms.filter((t) => t.path != '/category/news/').map((t) => t.path));
+  const tags = new Set(current.terms.map((t) => t.path));
   const score = (other: Entry) =>
     (other.topic === current.topic ? 3 : 0) + other.terms.filter((t) => tags.has(t.path)).length;
   return posts
@@ -65,27 +71,13 @@ export function related(current: Entry, posts: Entry[]) {
 export type Archive = {
   base: string;
   label: string;
-  page: number;
-  total: number;
-  count: number;
   items: Entry[];
 };
-export function archives(posts: Entry[]) {
-  const groups = new Map<string, string>([['/news/', 'Mein Journal']]);
+export function archives(posts: Entry[], journal: Entry) {
+  const groups = new Map<string, string>([[journal.path, journal.title]]);
   for (const entry of posts) for (const term of entry.terms) groups.set(term.path, term.name);
-  return [...groups].flatMap(([base, label]) => {
-    const all = base === '/news/';
-    const items = all ? posts : posts.filter((d) => d.terms.some((term) => term.path.startsWith(base)));
-    const size = all ? 6 : 5,
-      total = Math.ceil(items.length / size);
-    return Array.from({ length: total }, (_, i) => ({
-      base,
-      label,
-      page: i + 1,
-      total,
-      count: items.length,
-      items: items.slice(i * size, (i + 1) * size),
-    }));
-  });
+  return [...groups].map(([base, label]) => ({
+    base, label,
+    items: base === journal.path ? posts : posts.filter(d => d.terms.some(term => term.path.startsWith(base))),
+  }));
 }
-export const pagePath = (base: string, page: number) => (page === 1 ? base : base + 'page/' + page + '/');

@@ -24,7 +24,7 @@ legal = {
     '1711':'Wie das Tourenjournal mit Zugriffsdaten, Nachrichten, Fotos, deiner Merkliste und GPX-Dateien umgeht und welche Rechte du hast.',
     '6278':'Cookies und lokale Speicherung im Tourenjournal. So kannst du deine Merkliste und die Häkchen der Skipflege-Checkliste löschen.',
 }
-special = {'201': 'Schreib Matthias Kuhn eine Nachricht.', '5645': 'Berechne Endbetrag und Zinsertrag für eine Einmalanlage mit jährlicher Verzinsung.',
+special = {'201': 'Schreib Matthias Kuhn eine Nachricht.',
            '3431':'Alle Beiträge von Matthias Kuhn im chronologischen Archiv.'}
 def save(name, value):
     (out/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
@@ -232,6 +232,29 @@ assert len({d['path'] for d in docs})==len({d['id'] for d in docs})==239
 assert not set(featured)-{d['path'] for d in docs}
 for d in docs:
     if d['kind']=='post' and not d['blocks']:raise ValueError(d['id'])
+# Keep the original URL inventory for redirect tests, but publish only the current site.
+docs = [d for d in docs if d['path'] not in {'/zinseszinsrechner/', '/p2p-kredite-vergleich-oesterreich/'}]
+pages = {d['path']: d for d in docs if d['kind'] == 'page'}
+pages['/news/'].update(path='/journal/', title='Mein Journal',
+    description='Rennberichte, Touren und Reisen von Matthias Kuhn. Finde Beiträge zu Langlauf, Rennrad, Laufen und Mountainbiken im Journal.')
+home = pages['/']
+about = pages['/about/']
+about['blocks'].append({'html':'<h2 id="sportbilder">Unterwegs auf Ski und Rad</h2>'})
+panoramas, crops = [b['photos'] for b in home['blocks'] if 'photos' in b]
+mobile = {'3424':'3530', '3421':'3531', '3422':'3532', '3423':'3533'}
+assert set(mobile) <= set(panoramas) and set(mobile.values()) == set(crops)
+about['blocks'].append({'photos':panoramas, 'mobilePhotos':mobile})
+home.update(blocks=[], headings=[], description='Touren, Rennen und Reisegeschichten von Matthias Kuhn aus Reutte.')
+# The two crops of each scene share an alternative text.
+for key, alt in {
+    '3424':'Matthias an einem Bergsee vor schneebedeckten Gipfeln',
+    '5214':'Matthias auf dem Mountainbike im Wald',
+    '3422':'Matthias beim Langlaufrennen vor verschneiten Häusern',
+    '3423':'Langlauf im Gegenlicht auf einer verschneiten Loipe',
+    '3421':'Matthias mit blauer Mütze vor einem bewaldeten Hang',
+}.items():
+    photos[key]['alt'] = alt
+    if key in mobile: photos[mobile[key]]['alt'] = alt
 save('journal.json',docs)
 save('photos.json',{k:{a:x[a] for a in ('alt','caption','width','height','small')} for k,x in photos.items()})
 save('indexed.json',sorted({urlsplit(x['URL']).path for x in cov}))
