@@ -126,13 +126,27 @@ async function renderPosts(focus = false) {
   if (focus) posts.append(...visible.slice(limit - 6, limit).map(card));
   else posts.replaceChildren(...visible.slice(0, limit).map(card));
   if (!total) {
-    posts.innerHTML =
-      '<div class="empty">Kein Beitrag gefunden. <button class="inline" id="reset">Alle anzeigen</button></div>';
-    $('#reset').onclick = () => {
-      query.value = '';
+    const elsewhere = topic !== 'Alle' && query.value.trim() ? lookup(index, query.value).length : 0;
+    const message = document.createElement('div');
+    message.className = 'empty';
+    const reset = document.createElement('button');
+    reset.id = 'reset';
+    reset.className = 'inline';
+    if (elsewhere) {
+      message.textContent = 'Keine Treffer im Thema „' + topic + '“. ';
+      reset.textContent = elsewhere === 1 ? '1 Treffer in allen Themen anzeigen' : elsewhere + ' Treffer in allen Themen anzeigen';
+      $('#hits').textContent = '0 in ' + topic + ' · ' + elsewhere + ' insgesamt';
+    } else {
+      message.textContent = 'Kein Beitrag gefunden. ';
+      reset.textContent = 'Alle anzeigen';
+    }
+    reset.onclick = () => {
+      if (!elsewhere) query.value = '';
       $('#topics button').click();
-      query.focus();
+      query.focus({ preventScroll: true });
     };
+    message.append(reset);
+    posts.append(message);
   }
   more.hidden = total <= 6;
   more.innerHTML = total > limit ? 'Mehr Beiträge ' + I('plus') : 'Weniger anzeigen ' + I('up');

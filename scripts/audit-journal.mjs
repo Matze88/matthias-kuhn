@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { parse, parseFragment } from 'parse5';
 import { siteConfig } from '../src/config/site.mjs';
+import { lookup, prepareIndex } from '../src/scripts/search.js';
 
 const read = (file) => readFileSync(file, 'utf8');
 const parseJSON = (file) => JSON.parse(read(file));
@@ -43,6 +44,16 @@ assert.equal(sourceKeys.size, 239, 'Expected 239 original WordPress entries');
 assert.equal(posts.filter((e) => e.wpId).length, 227);
 assert.equal(byPath.size, docs.length, 'Duplicate URLs');
 assert.deepEqual(search.map((s) => s.url).sort(), posts.map((e) => e.path).sort(), 'Incomplete search index');
+const index = prepareIndex(search);
+const vasa = lookup(index, '  VaSa  ');
+assert.equal(lookup(index, '').length, posts.length);
+assert.ok(vasa.length >= 40, 'Missing full-text matches for vasa');
+assert.match(vasa[0].title, /vasa/i);
+assert.ok(vasa.some((item) => item.url === '/2020/02/premiere-toblach-cortina/'), 'Missing body match');
+assert.ok(lookup(index, 'vasaloppet 2018', 'Langlauf').some(
+  (item) => item.url === '/2018/03/vasaloppet-2018-rennbericht/',
+));
+assert.ok(lookup(index, 'vasa', 'Rennrad').every((item) => item.cat === 'Rennrad'));
 for (const path of indexed)
   assert.ok(existsSync('dist' + path + 'index.html'), 'Missing indexed path ' + path);
 for (const file of pages) {
