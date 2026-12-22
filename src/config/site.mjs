@@ -24,7 +24,7 @@ export const siteConfig = {
   navigation: [
     { href: '/#start', label: 'Entdecken' },
     { href: '/#touren', label: 'Touren' },
-    { href: '/#rechner', label: 'Tourenrechner' },
+    { href: '/tourenrechner/', label: 'Tourenrechner' },
     { href: '/journal/', label: 'Journal' },
     { href: '/#ueber-mich', label: 'Über mich' },
   ],

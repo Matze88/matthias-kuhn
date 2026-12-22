@@ -1,6 +1,6 @@
 import { $, $$, appear, swipe, watch } from './ui.js';
 import { I } from '../data/icons.js';
-import { picture, collections, slides } from '../data/tours.js';
+import { picture, preview, collections, slides } from '../data/tours.js';
 import { gallery } from './gallery.js';
 import { chooseRoute } from './planner.js';
 
@@ -8,7 +8,11 @@ let active = 0;
 function feature(n) {
   active = (n + slides.length) % slides.length;
   const f = slides[active];
-  $$('.frame').forEach((el, i) => el.classList.toggle('active', i === active));
+  $$('.frame').forEach((el, i) => {
+    const template = $('template', el);
+    if (i === active && template) template.replaceWith(template.content);
+    el.classList.toggle('active', i === active);
+  });
   $$('.feature').forEach((el, i) => (el.hidden = i !== active));
   $('.place span').textContent = f.note;
   $('.place').setAttribute('aria-label', f.note + ' – Bilder der Tour ansehen');
@@ -19,7 +23,7 @@ function feature(n) {
     ...collections[f.id].slice(1, 4).map(([k]) => {
       const img = new Image(53, 39);
       img.alt = '';
-      img.src = picture(k);
+      img.src = preview(k, 120);
       return img;
     }),
   );
@@ -39,7 +43,7 @@ $('.place').onclick = $('.film').onclick = () => {
   gallery(
     f.title + ' ' + (f.prefix ? f.prefix + ' ' : '') + f.word,
     collections[f.id].map(([key, alt]) => ({
-      src: picture(key),
+      src: picture(key), thumb: preview(key, 120),
       alt,
       caption: alt + (f.id === 'pitz' ? ' · Foto vom Tourismusverband Pitztal' : ''),
     })),

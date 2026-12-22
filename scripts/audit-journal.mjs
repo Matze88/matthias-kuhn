@@ -78,7 +78,10 @@ assert.ok(lookup(index, 'vasa', 'Rennrad').every((item) => item.cat === 'Rennrad
 // Check the public build against the historical Search Console inventory.
 const htaccess = read('dist/.htaccess');
 assert.equal(htaccess, read('public/.htaccess'));
-const rules = htaccess.split(/\r?\n/).filter(line => line.startsWith('RewriteRule ')).map(line => {
+// Only unconditional legacy routes are evaluated here. Host and filesystem rules need Apache.
+const rules = htaccess.split(/\r?\n/).filter((line, i, lines) =>
+  line.startsWith('RewriteRule ') && !lines[i-1]?.startsWith('RewriteCond ')
+).map(line => {
   const [, pattern, target, flags] = line.split(' ');
   return { regex: new RegExp(pattern), target, flags };
 });
@@ -93,6 +96,7 @@ const redirects = new Map([
   ['/category/news/', '/journal/'], ['/category/bilder/page/3/', '/journal/bilder/'],
   ['/category/projekte/page/2/', '/projekte/'], ['/category/projekte/vasa2014/page/3/', '/projekte/vasa2014/'],
   ['/tag/wettkampf/page/9/', '/tag/wettkampf/'], ['/feed/', '/feed.xml'],
+  ['/sport/werdegang/', '/about/'], ['/sport/ergebnisse/', '/about/ergebnisse/'],
 ]);
 for (const path of indexed) {
   if (gone.includes(path)) continue;

@@ -208,6 +208,8 @@ export const slides = [
 ];
 export const sportIcons = { Rennrad: 'bike', Langlauf: 'ski', Trailrunning: 'run' };
 
+export const preview = (key, width) => '/design/preview/' + key + '-' + width + '.webp';
+
 export function picture(key) {
   return '/design/' + key + (key === 'lake' ? '.jpeg' : '.webp');
 }

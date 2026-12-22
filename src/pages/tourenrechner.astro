@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Planner from '../components/Planner.astro';
+import Icon from '../components/Icon.astro';
+import { entries } from '../lib/journal';
+import { absoluteUrl, createBreadcrumbSchema } from '../lib/seo';
+import { tours, sportIcons } from '../data/tours.js';
+import profiles from '../data/profiles.json';
+
+const data = await entries();
+const path = (id:string) => data.find(d=>d.id===id)!.path;
+const examples = tours.slice(0,3);
+const number = (n:number) => n.toLocaleString('de-AT');
+const title = 'Tourenrechner für Fahrzeit, Pausen und GPX';
+const description = 'Berechne Dauer und Ankunft für Rennrad, Langlauf und Trailrunning. Plane mit deiner GPX-Datei, einer eigenen Distanz oder einer von zwölf Beispielstrecken.';
+const schema = [
+  createBreadcrumbSchema([{name:'Startseite',path:'/'},{name:'Tourenrechner',path:'/tourenrechner/'}]),
+  {
+    '@context':'https://schema.org', '@type':'WebApplication', name:'Tourenrechner',
+    url:absoluteUrl('/tourenrechner/'), description, inLanguage:'de-AT', applicationCategory:'SportsApplication',
+    operatingSystem:'Any', browserRequirements:'JavaScript', isAccessibleForFree:true,
+    author:{'@id':absoluteUrl('/#author')},
+  },
+];
+---
+<BaseLayout title={title} description={description} structuredData={schema} image="/design/31.webp" imageAlt="Mit dem RC Reutte auf dem Weg nach München">
+  <Planner standalone path={path}/>
+  <section class="wrap block guide" id="beispiele">
+    <p class="eyebrow">Mit meinen Strecken rechnen</p>
+    <h2>Wie lange bist du unterwegs<span>?</span></h2>
+    <p>Teile die Kilometer durch dein Durchschnittstempo in km/h und addiere die Pausen. Die folgenden Beispiele rechnen mit einem Start um 7 Uhr.</p>
+    <div class="samples">
+      {examples.map(t=>{
+        const duration = Math.round(t.km / t.speed * 60) + t.rest;
+        const arrival = String(7 + Math.floor(duration / 60)).padStart(2,'0') + ':' + String(duration%60).padStart(2,'0');
+        return <article>
+          <p class="eyebrow"><Icon name={sportIcons[t.sport as keyof typeof sportIcons]}/>{t.sport}</p>
+          <h3>{t.name}</h3>
+          <p>{number(t.km)} km bei {number(t.speed)} km/h<br/>{t.rest} Minuten Pause</p>
+          <p class="estimate">Ankunft um <strong>{arrival} Uhr</strong></p>
+          <a class="inline" href={'?tour='+t.id+'#rechner'} data-example={t.id} aria-label={'Im Rechner öffnen – '+t.name}>Im Rechner öffnen <Icon name="up"/></a>
+        </article>
+      })}
+    </div>
+    <div class="tips">
+      <div>
+        <p class="eyebrow">Häufige Fragen</p>
+        <h2>Tempo, Pausen und Höhenmeter<span>.</span></h2>
+      </div>
+      <div>
+        <details open>
+          <summary>Wie berücksichtige ich Höhenmeter?</summary>
+          <p>Beim Weißenbacher LechLauf kommen auf 25 km rund 1.600 Höhenmeter. Für so eine Strecke nehme ich als Richtwert mein Tempo auf einem ähnlichen Trail. Der Rechner zeigt das Höhenprofil, sofern Daten vorhanden sind. Steigungen, Wind und Schnee verändern die berechnete Zeit nur, wenn du dein Tempo entsprechend anpasst.</p>
+        </details>
+        <details>
+          <summary>Welchen Schnitt soll ich eingeben?</summary>
+          <p>Nimm den Durchschnitt während der Bewegung und trage alle Stopps zusammen als Pause ein. Wenn dein Schnitt die Pausen schon enthält, setze die Pausenzeit auf null. Für Langlauf und Laufen zeigt der Regler auch die Minuten pro Kilometer.</p>
+        </details>
+        <details>
+          <summary>Wie verwende ich eine eigene GPX-Datei?</summary>
+          <p>Öffne über „Eigene GPX öffnen“ einen Track oder eine Route mit maximal 8 MB. Der Rechner liest die Strecke im Browser und zeigt bei vollständigen Höhendaten auch das Profil. Die Datei bleibt in diesem Tab. Mit „GPX entfernen“ oder durch Neuladen löschst du sie aus dem Rechner.</p>
+        </details>
+        <details>
+          <summary>Warum haben einige Profile Lücken?</summary>
+          <p>Bei {Object.keys(profiles).length} meiner {tours.length} Strecken kannst du die Aufzeichnung ansehen. Start, Ziel und einzelne Abschnitte habe ich aus Gründen der Privatsphäre ausgespart. Für die Zeit zählt die gesamte angegebene Distanz. Die Skizzen dienen der Übersicht.</p>
+        </details>
+        <details>
+          <summary>Was passiert bei einer Ankunft nach Mitternacht?</summary>
+          <p>Der Rechner zeigt neben der Uhrzeit die zusätzlichen Tage an. Über das Download-Symbol speicherst du Start, Dauer, Pausen und Ankunft als Textdatei.</p>
+        </details>
+        <a class="inline" href="/#touren">Alle Touren und Rennen <Icon name="right"/></a>
+      </div>
+    </div>
+  </section>
+  <script>
+    import { chooseRoute } from '../scripts/planner.js';
+    document.querySelectorAll<HTMLAnchorElement>('[data-example]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        chooseRoute(link.dataset.example!);
+        const start = document.querySelector<HTMLInputElement>('#start-time')!;
+        start.value = '07:00';
+        start.dispatchEvent(new Event('input'));
+        document.querySelector('#course')?.scrollIntoView({block:'center'});
+        document.querySelector<HTMLSelectElement>('#course')?.focus({preventScroll:true});
+        history.replaceState(history.state, '', link.href);
+      });
+    });
+  </script>
+</BaseLayout>
+<style>
+  .guide h2 {margin: .8rem 0 1.3rem; text-wrap:balance}
+  .guide > p:not(.eyebrow), .tips details p, .samples p:not(.eyebrow) {color:var(--muted);max-width:66ch;line-height:1.7}
+  .samples {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin:2.2rem 0 clamp(3rem,7vw,7rem)}
+  .samples article {padding:clamp(1.2rem,2.4vw,2.25rem);background:var(--mist);border-radius:var(--round);display:flex;flex-direction:column}
+  .samples h3 {font-size:clamp(1.4rem,2vw,2rem);margin:1rem 0;text-wrap:pretty}
+  .samples .estimate {margin:auto 0 1rem;padding-top:1.5rem}
+  .samples strong {color:var(--ink);font-size:1.24rem;white-space:nowrap}
+  .tips {display:grid;grid-template-columns:2fr 3fr;gap:6vw}
+  .tips details {border-top:1px solid var(--line);padding:1.25rem 0}
+  .tips summary {cursor:pointer;font:750 1.1rem/1.45 var(--display)}
+  .tips summary::marker {color:var(--blue)}
+  .tips details p {margin-top:.8rem}
+  .tips .inline {margin-top:1.5rem}
+  @media(max-width:800px){.samples,.tips{grid-template-columns:1fr;gap:.9rem}}
+</style>

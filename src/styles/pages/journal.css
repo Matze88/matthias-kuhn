@@ -532,3 +532,25 @@
     aspect-ratio: auto;
   }
 }
+
+.planner-page {
+  padding-top: var(--topbar-height);
+}
+.planner-page .block {
+  padding-top: clamp(2rem,4vw,4rem);
+}
+.planner-page h1 {
+  margin: 1.15rem 0;
+  font-size: clamp(2rem, 6.4vw, 5rem);
+}
+.planner-page h1 span {
+  color: var(--ice);
+}
+.planner-crumbs {
+  color: #d2e3ed;
+  font-size: .85rem;
+  word-spacing: .35rem;
+}
+.planner-crumbs a:hover {
+  text-decoration: underline;
+}

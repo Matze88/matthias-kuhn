@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {createArticleSchema,createBreadcrumbSchema} from '../lib/seo';
+import {lastModified} from '../lib/dates.mjs';
 import {site} from '../data/site';
 import {tourBy} from '../data/tours.js';
 import {albumIds,card,displayDate,imageId,photoURL,photos,readTime,type Entry} from '../lib/journal';
@@ -15,16 +16,34 @@ import Icon from './Icon.astro';
 interface Props {entry:Entry;more:Entry[]}
 const {entry:e,more}=Astro.props;
 const post=e.kind==='post',tour=tourBy(e.id);
-const image=imageId(e);
+const first = imageId(e);
 const inlineIds=e.blocks.flatMap(b=>'html' in b?Array.from(b.html.matchAll(/data-photo="(\d+)"/g),m=>m[1]):[]);
+const image = [first, ...albumIds(e), ...inlineIds].find(id => id && photos[id]?.width >= 1200) || first;
 const cover=e.cover&&!inlineIds.includes(e.cover)&&photos[e.cover];
 const numPhotos=new Set([e.cover,...albumIds(e),...inlineIds].filter(Boolean)).size;
 const checklist=e.id==='skiwachs';
 const headings=checklist?[...e.headings,{id:'checkliste',label:'Checkliste für die Werkbank'}]:e.headings;
 const crumbs=[{name:'Startseite',path:'/'},...(post?[{name:'Journal',path:'/journal/'}]:e.path==='/about/ergebnisse/'?[{name:'Über mich',path:'/about/'}]:[]),{name:e.title,path:e.path}];
-const metadata={title:e.title,description:e.description,image:image?photoURL(image):undefined};
+const descriptions: Record<string, string> = {
+  '/about/': 'Vom ersten Langlaufrennen in Breitenwang bis zu Ski Classics. Mein Weg als Ausdauersportler und Gründer von mk-newmedia in Reutte.',
+  '/about/ergebnisse/': 'Meine Wettkampfergebnisse nach Saison mit Datum, Ort, Distanz und Platzierung bei Langlaufrennen, Radmarathons und Laufbewerben.',
+  '/kontakt/': 'Du hast eine Frage zu einer Tour, einem Rennen oder zum Tourenrechner? Hier erreichst du Matthias Kuhn aus Reutte in Tirol.',
+  '/sponsoren/': 'Diese Partner unterstützen mich beim Langlaufen. Hier stelle ich meine Sponsoren und meine Erfahrungen mit der Ausrüstung vor.',
+  '/2014/02/vorbereitung-vasalauf-trailer/': 'Ein Blick in die Vorbereitung auf den Vasalauf 2014 mit dem Trailer von mk-newmedia.',
+};
+const title = post && ['Frohe Weihnachten','Pustertaler Skimarathon'].includes(e.title)
+  ? e.title + ' ' + e.date.slice(0,4) : e.title;
+const metadata = {
+  title, description: descriptions[e.path] || e.description,
+  image: e.path === '/about/' ? '/design/9.webp' : image ? photoURL(image) : undefined,
+  imageAlt: e.path === '/about/' ? 'Matthias Kuhn in den Bergen' : image ? photos[image]?.alt || photos[image]?.caption || title : undefined,
+};
 const schema=[createBreadcrumbSchema(crumbs)];
-if(post) schema.push(createArticleSchema({...metadata,path:e.path,published:new Date(e.published),modified:new Date(e.modified),authorName:site.name}));
+if(post) schema.push(createArticleSchema({...metadata,path:e.path,published:new Date(e.published),modified:new Date(lastModified(e)),authorName:site.name}));
+if(e.path==='/about/') schema.push({
+  '@context':'https://schema.org', '@type':'ProfilePage', url:site.url + e.path,
+  mainEntity:{'@id':site.url+'/#author'},
+});
 ---
 <BaseLayout {...metadata} noindex={e.noindex} type={post?'article':'website'} structuredData={schema}>
   <div class="reading-area">
@@ -35,7 +54,7 @@ if(post) schema.push(createArticleSchema({...metadata,path:e.path,published:new 
           <span aria-current="page">{e.title}</span>
         </nav>
         {post&&<p class="overline">{e.topic}</p>}
-        <h1 class="article-title">{e.title.replace('Datenschutzerklärung', 'Datenschutz\u00aderklärung')}</h1>
+        <h1 class="article-title">{title.replace('Datenschutzerklärung', 'Datenschutz\u00aderklärung')}</h1>
         {post&&<>
           {!e.id.startsWith('wp-')&&<p class="article-deck">{card(e).desc}</p>}
           <div class="article-byline">
@@ -45,15 +64,17 @@ if(post) schema.push(createArticleSchema({...metadata,path:e.path,published:new 
         </>}
       </header>
       {cover&&<figure class:list={['article-cover',{'project-cover':e.id==='projektzeiten','small-cover':cover.width<680}]} data-reveal>
-        <img src={photoURL(e.cover)} alt={cover.alt||cover.caption||e.title} width={cover.width} height={cover.height} fetchpriority="high"/>
-        <a class="btn glass" data-photo={e.cover} href={photoURL(e.cover)} aria-label="Bildergalerie öffnen">
+        <img src={photoURL(e.cover)}
+          srcset={cover.width>cover.small ? photoURL(e.cover,true)+' '+cover.small+'w, '+photoURL(e.cover)+' '+cover.width+'w' : undefined}
+          sizes="(max-width: 600px) 90vw, (max-width: 1400px) 88vw, 1240px" alt={cover.alt||cover.caption||e.title} width={cover.width} height={cover.height} fetchpriority="high"/>
+        <a class="btn glass" data-photo={e.cover} href={photoURL(e.cover)} aria-label={numPhotos + (numPhotos===1?' Foto':' Fotos')+' – Bildergalerie öffnen'}>
           <Icon name="camera"/>{numPhotos} {numPhotos===1?'Foto':'Fotos'}
         </a>
         {(cover.caption||e.id==='pitz')&&<figcaption>{cover.caption}{e.id==='pitz'&&' · Foto vom Tourismusverband Pitztal'}</figcaption>}
       </figure>}
       <div class:list={['article-layout',{'single-column':!headings.length&&!tour}]}>
         {(headings.length>0||tour)&&<aside class="article-sidebar">
-          {tour&&<a class="inline" href={'/?tour='+tour.id+'#rechner'}><Icon name="clock"/>Zeit für {tour.km.toLocaleString('de-AT')} km berechnen</a>}
+          {tour&&<a class="inline" href={'/tourenrechner/?tour='+tour.id+'#rechner'}><Icon name="clock"/>Zeit für {tour.km.toLocaleString('de-AT')} km berechnen</a>}
           {headings.length>0&&<details class="article-toc" open={headings.length<=8}>
             <summary>{post?'In diesem Beitrag':'Auf dieser Seite'}</summary>
             <ol>{headings.map(h=><li><a href={'#'+h.id}>{h.label}</a></li>)}</ol>
@@ -89,7 +110,7 @@ if(post) schema.push(createArticleSchema({...metadata,path:e.path,published:new 
           </div>
         </div>
       </div>
-      {more.length>0&&<section class="article-inset" data-reveal><h3>Weiterlesen</h3>
+      {more.length>0&&<section class="article-inset" data-reveal><h2>Weiterlesen</h2>
         <div class="article-related">{more.map(d=><a class="related-story" href={d.path}>
           <div class="post-meta">{d.topic} · {displayDate(d)}</div><strong>{d.title}</strong><Icon name="right"/>
         </a>)}</div>

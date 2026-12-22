@@ -1,13 +1,23 @@
 ---
 import Icon from './Icon.astro';
-import {slides,collections,picture} from '../data/tours.js';
+import {slides,collections,preview} from '../data/tours.js';
 import Bookmark from './Bookmark.astro';
 import Underline from './Underline.astro';
 interface Props {path:(id:string)=>string}
 const {path}=Astro.props;
 ---
 <section id="start" class="hero" aria-roledescription="Karussell" aria-label="Ausgewählte Geschichten">
-  <div class="backdrop" aria-hidden="true"><div class="frame photo0 active"><img src="/design/lake.jpeg" width="1920" height="1080" fetchpriority="high" alt=""></div><div class="frame photo1"><img src="/design/5.webp" width="1280" height="853" alt=""></div><div class="frame photo2"><img src="/design/ski.webp" width="1800" height="1350" alt=""></div></div>
+  <div class="backdrop" aria-hidden="true">
+    <div class="frame photo0 active">
+      <picture>
+        <source media="(max-width: 700px)" srcset="/design/preview/lake-mobile.webp" width="1000" height="1080"/>
+        <img src="/design/lake.jpeg" srcset="/design/preview/lake-1280.webp 1280w, /design/lake.jpeg 1920w"
+        sizes="(max-width: 1280px) 1280px, 100vw" width="1920" height="1080" fetchpriority="high" alt=""/>
+      </picture>
+    </div>
+    <div class="frame photo1"><template><img src="/design/5.webp" srcset="/design/preview/5-960.webp 960w, /design/5.webp 1280w" sizes="100vw" width="1280" height="853" alt=""/></template></div>
+    <div class="frame photo2"><template><img src="/design/ski.webp" srcset="/design/preview/ski-1200.webp 1200w, /design/ski.webp 1800w" sizes="100vw" width="1800" height="1350" alt=""/></template></div>
+  </div>
   <div class="wrap hero-inside">
    <div class="hero-copy" aria-live="polite" aria-atomic="true">
      {slides.map((slide,i)=>(
@@ -32,8 +42,8 @@ const {path}=Astro.props;
      <button class="ico glass" id="next" aria-label="Nächste Geschichte"><Icon name="right"/></button>
      <div class="counter"><strong>01</strong><span><b></b></span>03</div>
     </div>
-    <button class="film" aria-haspopup="dialog" aria-label="Bildergalerie öffnen">
-       <span class="film-stack">{collections.muenchen.slice(1,4).map(([key])=><img src={picture(key)} width="53" height="39" alt="" />)}</span>5 Fotos <Icon name="expand"/>
+    <button class="film" aria-haspopup="dialog" aria-label="5 Fotos – Bildergalerie öffnen">
+       <span class="film-stack">{collections.muenchen.slice(1,4).map(([key])=><img src={preview(key,120)} width="53" height="39" alt="" />)}</span>5 Fotos <Icon name="expand"/>
     </button>
    </div>
   </div>

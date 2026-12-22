@@ -12,7 +12,10 @@ const crumbs = [{name: 'Startseite', path: '/'}];
 if (!all) crumbs.push({name: 'Journal', path: journal.path});
 if (base.startsWith('/projekte/') && base !== '/projekte/') crumbs.push({name: 'Projekte', path: '/projekte/'});
 const current = {name: all ? 'Journal' : label, path: base};
-const description = all ? journal.description : label + ' im Journal von Matthias Kuhn · ' + items.map(e=>e.title).join(' · ').slice(0, 110);
+const description = all ? journal.description : base === '/projekte/'
+  ? 'Meine Projekte im Ausdauersport. Von der Spendenaktion für die Hochwasserhilfe bis zu den Vorbereitungen auf den Vasaloppet in Schweden.'
+  : 'Alle Beiträge zum Thema „' + label + '“ im Journal von Matthias Kuhn aus Reutte in Tirol. ' +
+    (items.length === 1 ? 'Ein Beitrag aus dem Jahr ' + items[0].date.slice(0,4) : items.length + ' Berichte und Geschichten') + '.';
 const topics = ['Alle', 'Rennrad', 'Langlauf', 'Laufen', 'MTB', 'Reisen', 'Digital', 'Sonstiges'];
 ---
 <BaseLayout title={label} description={description} structuredData={createBreadcrumbSchema([...crumbs, current])}>

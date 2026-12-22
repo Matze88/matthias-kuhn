@@ -18,7 +18,7 @@ const {
   description = site.description,
   canonical = Astro.url.pathname,
   image = site.images.defaultOg,
-  imageAlt = title,
+  imageAlt = image === site.images.defaultOg ? 'Morgens am See auf der Tour nach München' : title,
   type = 'website',
   noindex = false,
   structuredData,
@@ -47,6 +47,9 @@ const personSchema: StructuredData = {
   name: site.entity.name,
   url: site.url + '/about/',
   sameAs: site.entity.sameAs,
+  jobTitle: 'Webentwickler',
+  worksFor: { '@type': 'Organization', name: 'mk-newmedia', url: 'https://mk-newmedia.at/' },
+  image: site.url + '/design/9.webp',
 };
 
 const additionalSchemas = !structuredData
@@ -64,7 +67,8 @@ const serializeJsonLd = (schema: StructuredData) => JSON.stringify(schema)
 <title>{resolvedTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalUrl} />
-{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'max-image-preview:large'} />
+<link rel="describedby" href="/llms.txt" type="text/plain" />
 
 <meta property="og:locale" content={site.locale} />
 <meta property="og:type" content={type} />

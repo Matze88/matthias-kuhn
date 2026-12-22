@@ -69,7 +69,7 @@ function savedList(index) {
     if (tour) {
       const a = document.createElement('a');
       a.className = 'inline';
-      a.href = '/?tour=' + tour.id + '#rechner';
+      a.href = '/tourenrechner/?tour=' + tour.id + '#rechner';
       a.innerHTML = I('clock') + ' Zeit für ' + tour.km.toLocaleString('de-AT') + ' km berechnen ' + I('right');
       content.append(a);
     }
@@ -129,7 +129,7 @@ function search(index) {
     if (!query || /gpx|rechner|tempo|strecke|zeit/i.test(query))
       results.insertAdjacentHTML(
         'afterbegin',
-        '<a class="inline" href="/#rechner">' + I('route') + 'Zum Tourenrechner</a>',
+        '<a class="inline" href="/tourenrechner/">' + I('route') + 'Zum Tourenrechner</a>',
       );
     if (!matches.length) results.append('Probier einen Ort wie Reutte oder ein Thema wie Langlauf.');
     let start = 0;
@@ -218,13 +218,16 @@ function track() {
   const marker = $('#head').offsetHeight + Math.min(135, innerHeight * 0.19);
   const current = home
     ? sections.filter((s) => s.getBoundingClientRect().top <= marker).at(-1)?.id || 'start'
+    : location.pathname === '/tourenrechner/' ? 'rechner'
     : location.pathname.startsWith('/about/')
       ? 'ueber-mich'
       : article?.querySelector('.article-byline') || $('[data-archive]')
         ? 'blog'
         : '';
+  const destination = current === 'blog' ? '/journal/' : current === 'rechner' ? '/tourenrechner/'
+    : '/#' + (current === 'sponsoren' ? 'ueber-mich' : current);
   for (const a of nav) {
-    if (current === 'blog' ? a.pathname === '/journal/' : a.hash === '#' + (current === 'sponsoren' ? 'ueber-mich' : current))
+    if (a.getAttribute('href') === destination)
       a.setAttribute('aria-current', 'location');
     else a.removeAttribute('aria-current');
   }

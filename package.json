@@ -7,15 +7,19 @@
     "dev": "astro dev",
     "check": "astro check",
     "build": "astro build",
+    "postbuild": "node scripts/indexnow.mjs prepare",
+    "indexnow": "node scripts/indexnow.mjs",
     "preview": "astro preview",
-    "audit": "node scripts/audit-site.mjs && node scripts/audit-journal.mjs",
+    "audit": "node scripts/audit-site.mjs && node scripts/audit-journal.mjs && node scripts/audit-seo.mjs",
+    "check:links": "node scripts/check-external.mjs",
     "verify": "npm run check && npm run build && npm run audit"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.5.3",
     "fflate": "^0.8.4",
-    "parse5": "^8.1.1"
+    "parse5": "^8.1.1",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -39,6 +39,15 @@ def attr(s, key):
 def link(url):
     url = url.strip().replace('mailto: ', 'mailto:')
     u = urlsplit(url)
+    if url == 'https://www.holmenkol.com/Cleaner/20422':
+        return 'https://b2b.holmenkol.com/Cleaner/20422'
+    if u.hostname in ('www.mk-newmedia.at', 'mk-newmedia.at') and u.path in ('', '/'):
+        return 'https://mk-newmedia.at/'
+    if u.scheme == 'http' and u.hostname in {
+        'www.xc-ski.de', 'www.rad-haus.at', 'www.hotel-annelies.at', 'www.pentek-timing.at',
+        'www.thomas-steurer.at', 'skatingschule.de', 'sportsoft.cz', 'www.tt.com'
+    }:
+        return u._replace(scheme='https').geturl()
     if u.hostname in ('matthias-kuhn.at', 'www.matthias-kuhn.at'):
         return aliases.get(u.path,u.path) + ('#'+u.fragment if u.fragment else '')
     if u.scheme in ('http','https','mailto') or url.startswith('/') and not u.netloc:

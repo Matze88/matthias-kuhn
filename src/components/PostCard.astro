@@ -10,7 +10,7 @@ const Heading=Astro.props.archive?'h2':'h3';
 <article class="post" data-topic={entry.topic} data-reveal style={'--delay:'+i%3*65+'ms'}>
   <a href={s.url}>
     <div class="picture">
-      {s.image?<img src={s.image} alt="" width="620" height="370" loading="lazy" />:<span class="text-cover"><Icon name="mountain"/>{s.cat}</span>}
+      {s.image?<img src={s.image} srcset={s.largeImage ? s.image+" 1x, "+s.largeImage+" 2x" : undefined} alt="" width="620" height="370" loading="lazy" />:<span class="text-cover"><Icon name="mountain"/>{s.cat}</span>}
       {s.id==='pitz'&&<small class="credit">Foto · Tourismusverband Pitztal</small>}
     </div>
     <p class="post-meta">{s.cat}<span>·</span><time datetime={entry.date.slice(0,10)}>{s.date}</time></p>

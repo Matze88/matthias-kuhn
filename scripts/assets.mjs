@@ -2,6 +2,9 @@
 // Materialize only their static assets, never execute embedded scripts.
 import { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import sharp from 'sharp';
+import { createHash } from 'node:crypto';
+import { collections, picture, tours } from '../src/data/tours.js';
 import { unzipSync } from 'fflate';
 
 const output = 'public/design';
@@ -43,3 +46,56 @@ for (const bundle of readdirSync('media')
   }
 }
 if (packed.size !== 1378) throw Error('Incomplete media archive');
+
+// Generate lightweight derivatives locally. Keep the originals for the lightbox.
+const previews = join(output, 'preview');
+mkdirSync(previews, { recursive: true });
+// Preserve the 45% horizontal focal point used by the narrow hero layout.
+write(join(previews, 'lake-mobile.webp'), await sharp('public/design/lake.jpeg')
+  .extract({ left:414, top:0, width:1000, height:1080 }).webp({quality:80}).toBuffer());
+const sets = new Map();
+function resize(key, widths) {
+  sets.set(key, new Set([...(sets.get(key) || []), ...widths]));
+}
+for (const group of Object.values(collections)) for (const [key] of group) resize(key, [120]);
+for (const t of tours) if (t.image) resize(t.image, [420, 760]);
+for (const t of Object.values(JSON.parse(readFileSync('src/data/featured.json', 'utf8')))) resize(t.image,[420]);
+resize('lake', [1280]);
+resize('5', [960]);
+resize('ski', [1200]);
+resize('9', [520]);
+for (const [key, widths] of sets) {
+  const input = readFileSync('public' + picture(key));
+  const signature = createHash('sha256').update(input).update('webp80-v1').digest('hex');
+  const stamp = join('.astro', 'preview-' + key + '.txt');
+  const cached = existsSync(stamp) && readFileSync(stamp, 'utf8') === signature;
+  for (const width of widths) {
+    const file = join(previews, key + '-' + width + '.webp');
+    if (!cached || !existsSync(file))
+      write(file, await sharp(input).resize({width, withoutEnlargement: true}).webp({quality: 80}).toBuffer());
+  }
+  mkdirSync('.astro', {recursive:true});
+  writeFileSync(stamp, signature);
+}
+
+// Render the decorative contour lines once, outside the browser.
+const lines = Array.from({ length: 34 }, (_, i) => {
+  const r = 65 + i * 20;
+  const d = Array.from({ length: 97 }, (_, j) => {
+    const a = (j * Math.PI) / 48,
+      f =
+        r *
+        (1 + 0.12 * Math.sin(3 * a + r / 480) + 0.085 * Math.cos(5 * a) + 0.02 * Math.sin(9 * a + r / 120));
+    return (
+      (j ? 'L' : 'M') +
+      (1260 + f * Math.cos(a) * 1.12).toFixed(1) +
+      ' ' +
+      (382 + f * Math.sin(a) - 0.36 * f * Math.cos(a)).toFixed(1)
+    );
+  }).join('');
+  return '<path d="' + d + 'Z"/>';
+}).join('');
+
+write(join(output, 'contours.svg'), Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" preserveAspectRatio="xMaxYMid slice" fill="none" stroke="#87dbff" stroke-width=".8">' + lines + '</svg>',
+));

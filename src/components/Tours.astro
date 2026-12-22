@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import {tours,sportIcons,picture} from '../data/tours.js';
+import {tours,sportIcons,preview} from '../data/tours.js';
 import profiles from '../data/profiles.json';
 import Bookmark from './Bookmark.astro';
 interface Props { path: (id: string) => string; }
@@ -18,15 +18,18 @@ const icon=(sport:string)=>sportIcons[sport as keyof typeof sportIcons];
   <div class="grid" id="routes">
     {tours.map((tour,i)=>{
      const recorded = Object.hasOwn(profiles, tour.id);
-     const href = tour.standalone ? '/?tour='+tour.id+'#rechner' : path(tour.id);
+     const href = tour.standalone ? '/tourenrechner/?tour='+tour.id+'#rechner' : path(tour.id);
      return (
      <article class="tour" hidden={i >= 3} data-sport={tour.sport} data-reveal style={'--delay:'+i%3*70+'ms'}>
-       <a class="picture" href={href} aria-label={tour.name+(tour.standalone?' – Profil öffnen':' – Bericht lesen')}>
+       <a class="picture" href={href}>
          {tour.standalone ? (
            <svg class="route-art" viewBox="0 0 444 270" aria-hidden="true">
              <path d={springPath} transform="translate(0 26)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
            </svg>
-         ) : <img src={tour.photo ? '/fotos/'+tour.photo+'-s.webp' : picture(tour.image)} width="620" height="400" loading="lazy" alt="" />}
+         ) : <img src={tour.photo ? '/fotos/'+tour.photo+'-s.webp' : preview(tour.image,420)}
+           srcset={tour.image ? preview(tour.image,420)+' 1x, '+preview(tour.image,760)+' 2x' : undefined}
+           width="620" height="400" loading="lazy" alt="" />}
+         <span class="sr-only">{tour.name} – {tour.standalone?"Profil öffnen":"Bericht lesen"} · </span>
          <span class="tag"><Icon name={icon(tour.sport)}/>{tour.sport}</span>
          {tour.id==='pitz'&&<small class="credit">Foto · Tourismusverband Pitztal</small>}
        </a>

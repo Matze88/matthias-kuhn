@@ -1,15 +1,26 @@
 ---
 import Icon from './Icon.astro';
+import { tours } from '../data/tours.js';
+interface Props { standalone?: boolean; path: (id:string)=>string }
+const { standalone=false, path }=Astro.props;
+const reports = Object.fromEntries(tours.map(t => [t.id, t.standalone ? '/tourenrechner/?tour='+t.id : path(t.id)]));
 
 ---
-<section id="rechner">
-  <svg class="topo" aria-hidden="true" viewBox="0 0 1400 760" preserveAspectRatio="xMaxYMid slice"></svg>
+<section id="rechner" class:list={{'planner-page':standalone}} data-reports={JSON.stringify(reports)}>
+  <img class="topo" src="/design/contours.svg" alt="" width="1400" height="760" loading="lazy" decoding="async"/>
   <div class="wrap block">
    <div class="planner-heading" data-reveal>
     <div>
-     <span class="eyebrow"><Icon name="clock"/> Tourenrechner</span>
-     <h2>Wann bin ich im Ziel?</h2>
-     <p>Wähle eine Strecke oder öffne deine GPX-Datei. Mit deinem Tempo und den geplanten Pausen siehst du, wie viel Zeit du einplanen kannst.</p>
+     {standalone ? <>
+       <nav class="planner-crumbs" aria-label="Brotkrümelnavigation"><a href="/">Startseite</a> / <span aria-current="page">Tourenrechner</span></nav>
+       <h1>Tourenrechner<span>.</span></h1>
+       <p>Wann bist du im Ziel? Wähle eine meiner Touren, gib eine eigene Distanz ein oder öffne deine GPX-Datei. Mit deinem Tempo und den Pausen berechnest du Fahrzeit und Ankunft.</p>
+     </> : <>
+       <span class="eyebrow"><Icon name="clock"/> Tourenrechner</span>
+       <h2>Wann bin ich im Ziel?</h2>
+       <p>Wähle eine Strecke oder öffne deine GPX-Datei. Mit deinem Tempo und den geplanten Pausen siehst du, wie viel Zeit du einplanen kannst.</p>
+     </>}
+     <noscript>Für die interaktive Berechnung aktiviere JavaScript. Die Dauer in Stunden ergibt sich aus der Strecke in Kilometern geteilt durch dein Tempo in km/h. Addiere anschließend die Pausen.</noscript>
     </div>
     <div class="upload">
      <button class="btn light" id="import"><Icon name="file"/> Eigene GPX öffnen</button>
@@ -19,6 +30,7 @@ import Icon from './Icon.astro';
    </div>
    <div id="gpx-msg" role="status" hidden></div>
    <div class="calc" data-reveal>
+     {standalone && <h2 class="sr-only">Strecke und Zeit berechnen</h2>}
     <div class="inputs">
      <label class="choose">Strecke<select id="course"></select><Icon name="down"/></label>
      <a id="profile-link" class="inline" href="#track" hidden><Icon name="mountain"/>Strecke und Höhenprofil ansehen<Icon name="down"/></a>
@@ -42,6 +54,6 @@ import Icon from './Icon.astro';
     </div>
    </div>
    <div id="track" hidden></div>
-   <div class="planner-tail"><div class="context" id="story-ref"></div><a class="by-studio" href="#studio">Entwickelt von mk-newmedia <Icon name="out"/></a></div>
+   <div class="planner-tail"><div class="context" id="story-ref"></div>{standalone ? <a class="by-studio" href="#beispiele">Rechenbeispiele und Tipps <Icon name="down"/></a> : <a class="by-studio" href="/tourenrechner/">Zum Tourenrechner mit Anleitung <Icon name="right"/></a>}</div>
   </div>
  </section>

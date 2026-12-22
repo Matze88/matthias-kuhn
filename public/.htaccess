@@ -11,3 +11,44 @@ RewriteRule ^category/bilder(?:/page/[0-9]+)?/?$ /journal/bilder/ [R=301,L]
 RewriteRule ^category/(projekte(?:/[a-z0-9_-]+)?)(?:/page/[0-9]+)?/?$ /$1/ [R=301,L]
 RewriteRule ^(tag/[a-z0-9_-]+|journal/bilder|projekte(?:/[a-z0-9_-]+)?)/page/[0-9]+/?$ /$1/ [R=301,L]
 RewriteRule ^feed/?$ /feed.xml [R=301,L]
+RewriteRule ^sport/werdegang/?$ /about/ [R=301,L]
+RewriteRule ^sport/ergebnisse/?$ /about/ergebnisse/ [R=301,L]
+
+# Canonical host only in production. Leave local and preview hosts alone.
+RewriteCond %{HTTP_HOST} ^(?:www\.)?matthias-kuhn\.at(?::[0-9]+)?$ [NC]
+RewriteCond %{HTTP_HOST} ^www\. [NC,OR]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://matthias-kuhn.at%{REQUEST_URI} [R=301,L]
+
+# No directory listings, including on hosts that restrict Options in .htaccess.
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}/index.html !-f
+RewriteRule ^ - [F,L]
+
+AddDefaultCharset UTF-8
+AddType image/webp .webp
+AddType font/woff2 .woff2
+<Files "feed.xml">
+  ForceType application/rss+xml
+</Files>
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self' mailto:"
+  <FilesMatch "\.(?:webp|jpe?g|gif|png|svg|ico|woff2)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.[A-Za-z0-9_-]{8,}\.(?:js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(?:html|xml|json|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_filter.c>
+  <IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/xml text/xml application/rss+xml application/json image/svg+xml
+  </IfModule>
+</IfModule>

@@ -1,8 +1,12 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import featuredData from '../data/featured.json';
+import { preview } from '../data/tours.js';
+import alts from '../data/photo-alts.json';
 import photoData from '../content/photos.json';
 export type Entry = CollectionEntry<'journal'>['data'];
-export const photos: Record<string, (typeof photoData)['18']> = photoData;
+export const photos: Record<string, (typeof photoData)['18']> = Object.fromEntries(
+  Object.entries(photoData).map(([id, photo]) => [id, { ...photo, alt: photo.alt || (alts as Record<string, string>)[id] || '' }]),
+);
 const featured: Record<string, (typeof featuredData)[keyof typeof featuredData]> = featuredData;
 const day = new Intl.DateTimeFormat('de-AT', {
   day: 'numeric',
@@ -41,7 +45,8 @@ export function card(e: Entry) {
     date: displayDate(e),
     url: e.path,
     desc: special?.desc || e.description,
-    image: special ? '/design/' + special.image + '.webp' : key ? photoURL(key, true) : '',
+    image: special ? preview(special.image, 420) : key ? photoURL(key, true) : '',
+    largeImage: special ? '/design/' + special.image + '.webp' : undefined,
   };
 }
 export function searchEntry(e: Entry) {

@@ -3,10 +3,8 @@ import { I } from '../data/icons.js';
 import { tours, tourBy } from '../data/tours.js';
 import { $, appear } from './ui.js';
 const fmt = (n, d = 1) => n.toLocaleString('de-DE', { maximumFractionDigits: d });
-const url = (id) =>
-  $('[data-plan="' + id + '"]')
-    .closest('article')
-    .querySelector('.picture').href;
+const reports = JSON.parse($('#rechner').dataset.reports);
+const url = (id) => new URL(reports[id], location.origin).href;
 // Tourenrechner
 const course = $('#course'),
   other = $('#other'),
@@ -384,23 +382,6 @@ $('#gpx').onchange = async (e) => {
     gpxMsg.scrollIntoView({ block: 'nearest' });
   }
 };
-$('.topo').innerHTML = Array.from({ length: 34 }, (_, i) => {
-  const r = 65 + i * 20;
-  const d = Array.from({ length: 181 }, (_, j) => {
-    const a = (j * Math.PI) / 90,
-      f =
-        r *
-        (1 + 0.12 * Math.sin(3 * a + r / 480) + 0.085 * Math.cos(5 * a) + 0.02 * Math.sin(9 * a + r / 120));
-    return (
-      (j ? 'L' : 'M') +
-      (1260 + f * Math.cos(a) * 1.12).toFixed(1) +
-      ' ' +
-      (382 + f * Math.sin(a) - 0.36 * f * Math.cos(a)).toFixed(1)
-    );
-  }).join('');
-  return '<path d="' + d + 'Z"/>';
-}).join('');
-
 choices();
 const initial = new URLSearchParams(location.search).get('tour');
 chooseRoute(tourBy(initial) ? initial : 'muenchen');

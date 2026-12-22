@@ -43,7 +43,7 @@ export function createArticleSchema(input: {
     dateModified: (input.modified ?? input.published).toISOString(),
     mainEntityOfPage: url,
     image: input.image ? absoluteUrl(input.image) : undefined,
-    author: { '@type': 'Person', name: input.authorName },
+    author: { '@type': 'Person', '@id': site.url + '/#author', name: input.authorName, url: absoluteUrl('/about/') },
     publisher: { '@id': `${site.url}/#author` },
   };
 }

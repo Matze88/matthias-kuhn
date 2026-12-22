@@ -57,6 +57,24 @@ Beim Upload die versteckte Datei `dist/.htaccess` ins Web-Stammverzeichnis über
 - Nummerierte Archiv- und Schlagwortseiten leiten mit HTTP 301 auf die passende Übersicht. Der frühere Feed unter `/feed/` führt auf `/feed.xml`.
 - Die beiden entfernten Finanzseiten liefern HTTP 410. Die historische Liste in `src/content/indexed.json` bleibt für die Weiterleitungstests erhalten.
 
+## Tourenrechner, Bilder und Suchmaschinen
+
+Der Menüpunkt Tourenrechner öffnet `/tourenrechner/`. Das Modul `Planner.astro` läuft auch auf der Startseite. Alte Links wie `/?tour=pitz#rechner` und neue Links wie `/tourenrechner/?tour=pitz#rechner` wählen dieselbe Strecke. Unterseiten verlinken auf die neue Seite. Den Rechner mit GPX-Import, Vergleich, Download und einer Ankunft nach Mitternacht testen, wenn sich die Berechnung ändert.
+
+Der Build erzeugt mit Sharp lokale WebP-Vorschauen in `public/design/preview/` und schreibt die Höhenlinien als SVG. Die Bilder aus der alten Website bleiben in den Medienarchiven erhalten. `src/data/photo-alts.json` ergänzt fehlende Bildtexte anhand der Foto-ID.
+
+`/llms.txt` wird aus den aktuellen Beiträgen generiert. Die Sitemap führt bei Artikeln den letzten Änderungszeitpunkt aus dem Datenbestand. Bei einem vor Veröffentlichung bearbeiteten Beitrag gilt der Veröffentlichungszeitpunkt. Für redaktionelle Änderungen das Feld `modified` pflegen. Die Prüfung kontrolliert die Metadaten, Verweise auf das Autorenprofil und die Ziele in `llms.txt`. Die öffentliche robots.txt lässt Such- und KI-Crawler zu.
+
+`npm run check:links` prüft die externen Links aus dem aktuellen Build separat. Das benötigt Netzwerkzugriff und ist unabhängig von `npm run verify`. Die Ausgabe enthält je Ziel die erste Fundstelle. Zeitüberschreitungen, blockierte Anfragen und Fehlercodes vor einer Änderung im Browser gegenprüfen.
+
+## Livegang und IndexNow
+
+1. Die vollständige Ausgabe aus `dist/` einschließlich `.htaccess` veröffentlichen. Die produktive Domain ist `https://matthias-kuhn.at`. Bei vorgeschalteter TLS-Terminierung die HTTPS-Erkennung am Hosting testen. Auf dem Zielserver die alte und neue URL eines Beitragsarchivs, die 404-Seite und beide entfernten Finanzseiten prüfen.
+2. Header, Komprimierung und Browsercache im Netzwerk-Tab prüfen. Apache liefert bei aktiven Modulen `mod_headers`, `mod_filter` und `mod_deflate` Sicherheitsheader, Cache-Regeln und komprimierbare Textdateien mit gzip aus. Das Einbinden neuer externer Dienste erfordert eine Prüfung der Content Security Policy.
+3. In der Google Search Console und bei Bing Webmaster Tools die Sitemap `https://matthias-kuhn.at/sitemap-index.xml` einreichen. Nach dem Wechsel die Indexierung von Journal, Rechner und Profil sowie die Core Web Vitals kontrollieren.
+4. Optional für IndexNow einen eigenen Schlüssel als Umgebungsvariable `INDEXNOW_KEY` bereitstellen. Beim Build mit npm entsteht die öffentliche Verifizierungsdatei im Stamm von `dist/`. Den Schlüssel außerhalb des Repositorys verwalten. Ohne Variable entfällt diese Datei.
+5. Mit derselben Variable prüft `npm run indexnow -- check /journal/ /tourenrechner/` die Pfade lokal. Erst nach Veröffentlichung meldet `npm run indexnow -- send /journal/ /tourenrechner/` die angegebenen Änderungen an IndexNow. Dieser Aufruf prüft vorab die Schlüsseldatei auf der Live-Domain. Der Build versendet keine URLs.
+
 ## Einmaliger Import
 
 Für einen normalen Build ist kein Neuimport nötig. Die Skripte unter `scripts/migration/` dienen der Reproduktion aus dem ursprünglichen Export. Ein erneuter Import überschreibt die erzeugten Inhaltsdateien. In einer separaten Arbeitskopie mit Python 3, beautifulsoup4 und lxml ausführen. Die privaten Quelldateien und das temporäre Verzeichnis liegen außerhalb dieses Repositorys.
