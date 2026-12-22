@@ -1124,6 +1124,7 @@ input[type='range'] {
 }
 .bottom nav {
   display: flex;
+  align-items: center;
   gap: 12px 26px;
   flex-wrap: wrap;
   font-size: 14px;
@@ -1132,6 +1133,42 @@ input[type='range'] {
 }
 .bottom nav a:hover {
   color: var(--blue);
+}
+.social-links,
+.social-links a {
+  display: inline-flex;
+  align-items: center;
+}
+.social-links {
+  gap: 20px;
+}
+.social-links a {
+  gap: 7px;
+  min-height: 44px;
+}
+.social-links a::before,
+.article-prose a[href^="https://www.strava.com/activities/"]::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  background: currentColor;
+  mask: url('/icons/strava.svg') center / contain no-repeat;
+}
+.social-links a[href^="https://www.instagram.com/"]::before {
+  mask-image: url('/icons/instagram.svg');
+}
+.article-prose a[href^="https://www.strava.com/activities/"]::before {
+  margin-right: .3em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .social-links a::before {
+    transition: transform .25s var(--ease);
+  }
+  .social-links a:is(:hover, :focus-visible)::before {
+    transform: translateY(-2px);
+  }
 }
 .bottom .ico {
   border: 1px solid var(--line);

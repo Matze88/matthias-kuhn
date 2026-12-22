@@ -1,3 +1,8 @@
+const profiles = {
+  instagram: 'https://www.instagram.com/mk_newmedia/',
+  strava: 'https://www.strava.com/athletes/matthias-kuhn',
+};
+
 export const siteConfig = {
   name: 'Matthias Kuhn',
   url: 'https://matthias-kuhn.at',
@@ -9,11 +14,12 @@ export const siteConfig = {
     'Matthias Kuhn aus Reutte. Touren und Rennen in Tirol, Reisegeschichten und ein Rechner für deine eigene Strecke.',
   themeColor: '#1e6f98',
   images: { defaultOg: '/design/lake.jpeg' },
+  profiles,
   entity: {
     type: 'Person',
     name: 'Matthias Kuhn',
     email: 'mk@matthias-kuhn.at',
-    sameAs: ['https://www.strava.com/athletes/matthias-kuhn'],
+    sameAs: Object.values(profiles),
   },
   navigation: [
     { href: '/#start', label: 'Entdecken' },

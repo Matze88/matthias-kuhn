@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-
+import { site } from '../data/site';
 ---
 <section id="studio" class="studio">
  <div class="wrap studio-inner" data-reveal>
@@ -12,7 +12,19 @@ import Icon from './Icon.astro';
 </section>
 <footer class="wrap bottom">
  <a href="/" class="brand"><img src="/design/3.png" alt="Matthias Kuhn" width="250" height="75"></a>
- <nav aria-label="Weitere Links"><a href="/sponsoren/">Sponsoren</a><a href="https://www.strava.com/athletes/matthias-kuhn">Strava</a><a href="/category/projekte/">Projekte</a><a href="/webdesign/">Webdesign</a><a href="/kontakt/">Kontakt</a><a href="/impressum/">Impressum</a><a href="/datenschutzerklaerung/">Datenschutz</a><a href="/cookie-richtlinie/">Cookies</a></nav>
+ <nav aria-label="Weitere Links">
+  <a href="/sponsoren/">Sponsoren</a>
+  <a href="/category/projekte/">Projekte</a>
+  <a href="/webdesign/">Webdesign</a>
+  <a href="/kontakt/">Kontakt</a>
+  <a href="/impressum/">Impressum</a>
+  <a href="/datenschutzerklaerung/">Datenschutz</a>
+  <a href="/cookie-richtlinie/">Cookies</a>
+  <span class="social-links">
+   <a href={site.profiles.instagram} rel="me" aria-label="Instagram von mk-newmedia">Instagram</a>
+   <a href={site.profiles.strava} rel="me" aria-label="Strava von Matthias Kuhn">Strava</a>
+  </span>
+ </nav>
  <a href="#top" class="ico" aria-label="Nach oben"><Icon name="up"/></a>
 </footer>
 <dialog id="panel" aria-labelledby="panel-title">
