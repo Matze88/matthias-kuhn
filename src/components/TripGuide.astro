@@ -1,0 +1,33 @@
+---
+interface Props {id:string}
+const {id}=Astro.props;
+---
+{id==='muenchen'&&(
+<div data-reveal aria-labelledby="radstrecke-titel" class="route-track" role="group">
+<p class="route-title" id="radstrecke-titel">Stationen der Tour</p>
+<ol role="list">
+<li>Reutte</li>
+<li>Plansee</li>
+<li>Walchensee</li>
+<li>Tegernsee</li>
+<li>Spitzing­sattel</li>
+<li>Kugler Alm</li>
+</ol>
+</div>
+)}
+{id==='sardinien'&&(
+  <details class="trip-guide">
+    <summary>Unsere Ausflüge im Überblick</summary>
+<table class="article-table">
+<caption class="sr-only">Ausflüge an Sardiniens Ostküste</caption>
+<thead><tr><th scope="col">Ausflug</th><th scope="col">Unterwegs</th></tr></thead>
+<tbody>
+<tr><th scope="row">Monte Ferru, Coccorocci und Su Sirboni</th><td>Wanderung mit Badestopps</td></tr>
+<tr><th scope="row">Cala Fuili und Cala Luna</th><td>Wanderung hin und zurück</td></tr>
+<tr><th scope="row">Cala Goloritzé</th><td>Abstieg zur Bucht und wieder zurück</td></tr>
+<tr><th scope="row">Arbatax</th><td>Strandwanderung</td></tr>
+<tr><th scope="row">Cala Mariolu, Cala dei Gabbiani und Grotta del Fico</th><td>Ganztages-Bootstour</td></tr>
+</tbody>
+</table>
+  </details>
+)}

@@ -1,0 +1,90 @@
+---
+import { site } from '../data/site';
+import type { StructuredData } from '../lib/seo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  structuredData?: StructuredData | readonly StructuredData[];
+}
+
+const {
+  title = site.defaultTitle,
+  description = site.description,
+  canonical = Astro.url.pathname,
+  image = site.images.defaultOg,
+  imageAlt = image === site.images.defaultOg ? 'Morgens am See auf der Tour nach München' : title,
+  type = 'website',
+  noindex = false,
+  structuredData,
+} = Astro.props;
+
+const baseUrl = Astro.site ?? new URL(site.url);
+const canonicalUrl = new URL(canonical, baseUrl);
+const imageUrl = image ? new URL(image, baseUrl) : null;
+const resolvedTitle = title === site.defaultTitle
+  ? title
+  : site.titleTemplate.replace('%s', title);
+
+const websiteSchema: StructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${site.url}/#website`,
+  name: site.name,
+  url: site.url,
+  publisher: { '@id': `${site.url}/#author` },
+};
+
+const personSchema: StructuredData = {
+  '@context': 'https://schema.org',
+  '@type': site.entity.type,
+  '@id': site.url + '/#author',
+  name: site.entity.name,
+  url: site.url + '/about/',
+  sameAs: site.entity.sameAs,
+  jobTitle: 'Webentwickler',
+  worksFor: { '@type': 'Organization', name: 'mk-newmedia', url: 'https://mk-newmedia.at/' },
+  image: site.url + '/design/9.webp',
+};
+
+const additionalSchemas = !structuredData
+  ? []
+  : Array.isArray(structuredData)
+    ? structuredData
+    : [structuredData];
+const schemas = [websiteSchema, personSchema, ...additionalSchemas];
+
+const serializeJsonLd = (schema: StructuredData) => JSON.stringify(schema)
+  .replaceAll('<', '\\u003c')
+  .replaceAll('>', '\\u003e')
+  .replaceAll('&', '\\u0026');
+---
+<title>{resolvedTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'max-image-preview:large'} />
+<link rel="describedby" href="/llms.txt" type="text/plain" />
+
+<meta property="og:locale" content={site.locale} />
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={resolvedTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+{imageUrl && <meta property="og:image" content={imageUrl} />}
+{imageUrl && <meta property="og:image:alt" content={imageAlt} />}
+<meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={resolvedTitle} />
+<meta name="twitter:description" content={description} />
+{imageUrl && <meta name="twitter:image" content={imageUrl} />}
+{imageUrl && <meta name="twitter:image:alt" content={imageAlt} />}
+<meta name="theme-color" content={site.themeColor} />
+
+{schemas.map((schema) => (
+  <script type="application/ld+json" is:inline set:html={serializeJsonLd(schema)} />
+))}
