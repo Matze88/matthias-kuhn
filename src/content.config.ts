@@ -15,6 +15,7 @@ const journal = defineCollection({
     published: z.iso.datetime(),
     modified: z.iso.datetime(),
     topic: z.string(),
+    guestAuthor: z.string().trim().min(1).optional(),
     description: z.string().min(1),
     cover: z.string().regex(/^\d*$/),
     noindex: z.boolean().default(false),

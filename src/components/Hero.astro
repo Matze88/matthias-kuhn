@@ -1,4 +1,5 @@
 ---
+import {pitzCredits} from '../lib/journal';
 import Icon from './Icon.astro';
 import {slides,collections,preview} from '../data/tours.js';
 import Bookmark from './Bookmark.astro';
@@ -42,9 +43,10 @@ const {path}=Astro.props;
      <button class="ico glass" id="next" aria-label="Nächste Geschichte"><Icon name="right"/></button>
      <div class="counter"><strong>01</strong><span><b></b></span>03</div>
     </div>
-    <button class="film" aria-haspopup="dialog" aria-label="5 Fotos – Bildergalerie öffnen">
+    <button class="film" data-credits={JSON.stringify(pitzCredits)} aria-haspopup="dialog" aria-label="5 Fotos – Bildergalerie öffnen">
        <span class="film-stack">{collections.muenchen.slice(1,4).map(([key])=><img src={preview(key,120)} width="53" height="39" alt="" />)}</span>5 Fotos <Icon name="expand"/>
     </button>
    </div>
   </div>
+  <small id="feature-credit" hidden>Galerie · Tourismusverband Pitztal, Chris Riefenberg und Severin Wegener</small>
  </section>

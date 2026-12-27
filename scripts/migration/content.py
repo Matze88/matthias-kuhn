@@ -31,7 +31,15 @@ legal = {
     '6278':'Cookies und lokale Speicherung im Tourenjournal. So kannst du deine Merkliste und die Häkchen der Skipflege-Checkliste löschen.',
 }
 special = {'201': 'Schreib Matthias Kuhn eine Nachricht.',
-           '3431':'Alle Beiträge von Matthias Kuhn im chronologischen Archiv.'}
+           '3431':'Alle Beiträge von Matthias Kuhn im chronologischen Archiv.',
+           '596':'Sabine berichtet, wie sie Matthias beim Vasalauf 2014 vom frühen Start in Sälen bis ins Ziel nach Mora betreut hat.',
+           '887':'Bilder vom Vasalauf 2015 in Schweden mit der Anreise, den Skitests in Sälen und dem Serviceteam am Renntag.',
+           '562':'Bilder vom Vasalauf 2014 mit der Anreise über Kiel, dem Training in Schweden und der Zielgeraden in Mora.',
+           '223':'Rückblick in Bildern auf die Saison 2012/13 mit dem Ganghoferlauf und dem Achensee-3-Täler-Lauf.',
+           '69':'Zum Saisonende im Engadin. Bilder von der Diavolezza, dem Piz Palü und dem Corvatsch.',
+           '53':'Bilder vom Birkebeinerrennet in Norwegen mit dem Salomon-Team, den Loipen bei Sjusjøen und dem Ziel in Lillehammer.',
+           '82':'Bilder von Skitouren am Hahnenkamm und am Krinnenlift mit Blick auf Gimpel und Rote Flüh.'}
+guest_authors = {'596': 'Sabine', '6238': 'Matthias’ Partnerin'}
 def save(name, value):
     (out/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
 
@@ -73,6 +81,11 @@ def topic_for(e,plain):
     path = urlsplit(e['url']).path
     if path in featured:
         return featured[path]['cat']
+    # Summer ski training and off-road rides were otherwise picked up as road cycling.
+    if e['id'] in ('17', '21', '109'):
+        return 'MTB'
+    if e['id'] in ('24', '141', '163'):
+        return 'Langlauf'
     # Race names ending in 'Lauf' can also mean cross-country ski races.
     if e['id'] in '2519 1287 1201 1167 1145 1124 930 870 851 842 660 526 445 383 223 161 159 157 149 100 97 69'.split():
         return 'Langlauf'
@@ -132,13 +145,22 @@ def source_markup(e):
     s = re.sub(r'\[fusion_imageframe\b([^\]]*)\].*?\[/fusion_imageframe\]',frame,s,flags=re.S)
     s = re.sub(r'\[fusion_button\b([^\]]*)\](.*?)\[/fusion_button\]',
                lambda m:'<p><a href="'+html.escape(attr(m[1],'link'))+'">'+m[2]+'</a></p>',s,flags=re.S)
+    def counter(m):
+        value = attr(m[1], 'value')
+        unit = attr(m[1], 'unit')
+        if unit:
+            value = unit+' '+value if attr(m[1], 'unit_pos')=='prefix' else value+' '+unit
+        return '<p><strong>'+html.escape(value)+'</strong> '+m[2]+'</p>'
     s = re.sub(r'\[fusion_counter_box\b([^\]]*)\](.*?)\[/fusion_counter_box\]',
-               lambda m:'<p><strong>'+html.escape(attr(m[1],'value'))+'</strong> '+m[2]+'</p>',s,flags=re.S)
+               counter,s,flags=re.S)
     s = re.sub(r'\[fusion_title\b[^\]]*\](.*?)\[/fusion_title\]',lambda m:'<h2>'+m[1].strip()+'</h2>',s,flags=re.S)
     s = re.sub(r'\[caption\b[^\]]*\](.*?)\[/caption\]',r'<figure>\1</figure>',s,flags=re.S)
     s = re.sub(r'\[/?fusion_(?:builder_container|builder_row|builder_column|text|table|alert|separator|counters_box|recent_posts|blog|global)\b[^\]]*\]', '\n\n',s)
     s = re.sub(r'\[(?:contact-form-7|rcb-cookie-policy)\b[^\]]*\]','',s)
     assert not re.search(r'\[/?[a-zA-Z]',s), e['id']
+    if e['id']=='1338':
+        # FIS 2017CC3873RL, p. 3, bib 177, rank 100.
+        s = s.replace('4h 29m 27s', '4h 19m 27s')
     return s
 
 def convert(e):
@@ -180,8 +202,10 @@ def convert(e):
     for link_tag in doc.select('a[data-photo="1195"], a[data-photo="802"]'):
         key = link_tag['data-photo']
         if not photos[key]['caption']: continue
-        figure = link_tag.parent
-        if figure.name == 'p': figure.name = 'figure'
+        figure = link_tag.find_parent('figure')
+        if not figure:
+            figure = link_tag.parent if link_tag.parent.name == 'p' else link_tag.wrap(doc.new_tag('figure'))
+            figure.name = 'figure'
         caption = figure.find('figcaption')
         if caption is None:
             caption = doc.new_tag('figcaption')
@@ -243,10 +267,13 @@ def convert(e):
             blocks[-1]['html']+=str(node)+'\n'
     path=urlsplit(e['url']).path
     plain=clean(doc.get_text(' '))
-    teaser=legal.get(e['id']) or clean(e['meta'].get('_yoast_wpseo_metadesc','')) or special.get(e['id']) or featured.get(path,{}).get('desc') or plain
+    yoast = clean(e['meta'].get('_yoast_wpseo_metadesc',''))
+    if e['id'] in guest_authors:
+        yoast = ''  # Use the guest perspective in the editorial teaser.
+    teaser = legal.get(e['id']) or yoast or special.get(e['id']) or featured.get(path,{}).get('desc') or plain
     if len(teaser)>160: teaser=teaser[:158].rsplit(' ',1)[0].rstrip('.,:')+'…'
     cover=e['meta'].get('_thumbnail_id','')
-    if not teaser:teaser=e['title']+' – Fotos von Matthias Kuhn.'
+    if not teaser:teaser='Bildergalerie – '+e['title']
     return dict(id=featured.get(path,{}).get('id','wp-'+e['id']),wpId=int(e['id']),title=e['title'],path=path,
                 kind=e['type'],date=e['date'].replace(' ','T'),published=v(e['el'],'wp:post_date_gmt').replace(' ','T')+'Z',modified='2026-12-22T00:00:00Z' if e['id'] in legal else v(e['el'],'wp:post_modified_gmt').replace(' ','T')+'Z',
                 description=teaser,topic=topic_for(e,plain) if e['type']=='post' else 'Seite',
@@ -261,6 +288,12 @@ for d in docs:
     if d['kind']=='post' and not d['blocks']:raise ValueError(d['id'])
 # Keep the original URL inventory for redirect tests, but publish only the current site.
 docs = [d for d in docs if d['path'] not in {'/zinseszinsrechner/', '/p2p-kredite-vergleich-oesterreich/'}]
+for d in docs:
+    key = str(d['wpId'])
+    if key in guest_authors:
+        d['guestAuthor'] = guest_authors[key]
+    if key in ('5086', '1338', '887'):
+        d['modified'] = '2026-12-27T00:00:00Z'
 pages = {d['path']: d for d in docs if d['kind'] == 'page'}
 pages['/news/'].update(path='/journal/', title='Mein Journal',
     description='Rennberichte, Touren und Reisen von Matthias Kuhn. Finde Beiträge zu Langlauf, Rennrad, Laufen und Mountainbiken im Journal.')

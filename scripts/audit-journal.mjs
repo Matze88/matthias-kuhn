@@ -81,6 +81,27 @@ assert.ok(lookup(index, 'vasaloppet 2018', 'Langlauf').some(
   (item) => item.url === '/2018/03/vasaloppet-2018-rennbericht/',
 ));
 assert.ok(lookup(index, 'vasa', 'Rennrad').every((item) => item.cat === 'Rennrad'));
+const byId = new Map(posts.map(post => [post.id, post]));
+assert.equal(byId.get('wp-596').guestAuthor, 'Sabine');
+assert.equal(byId.get('daheim').guestAuthor, 'Matthias’ Partnerin');
+for (const [topic, ids] of [['MTB', [17, 21, 109]], ['Langlauf', [24, 141, 163]]]) {
+  const matches = lookup(index, '', topic);
+  for (const id of ids) assert.ok(matches.some(item => item.id === 'wp-' + id), 'Wrong topic for ' + id);
+}
+for (const [id, km, gpsKm] of [['wp-5966',230,251.4], ['wp-5518',42,41.8], ['wp-1557',42,40.7]]) {
+  const tour = tours.find(t=>t.id===id);
+  assert.equal(tour.km,km);
+  assert.equal(tour.gpsKm,gpsKm);
+  const html = read('dist' + byId.get(id).path + 'index.html');
+  assert.ok(html.includes('Zeit für ' + km + ' km berechnen'), id);
+  assert.ok(html.includes('GPS-Track</dt><dd>' + gpsKm.toLocaleString('de-AT') + ' km'), id);
+}
+const vasaPhotos = byId.get('wp-887').blocks.flatMap(b=>b.photos || []);
+assert.equal(vasaPhotos.length,16);
+assert.ok(vasaPhotos.every(id=>photos[id].caption.trim()));
+assert.equal(photos['910'].caption,'In Smågan war die Welt noch in Ordnung');
+assert.match(photos['909'].caption,/Magnus Östh/);
+assert.match(byId.get('pitz').description,/ersten Teilnahme an den Pitz Nordics/);
 // Check the public build against the historical Search Console inventory.
 const htaccess = read('dist/.htaccess');
 assert.equal(htaccess, read('public/.htaccess'));
@@ -92,18 +113,24 @@ const rules = htaccess.split(/\r?\n/).filter((line, i, lines) =>
   return { regex: new RegExp(pattern), target, flags };
 });
 const ruleFor = path => rules.find(({regex}) => regex.test(path.slice(1)));
-const gone = ['/zinseszinsrechner/', '/p2p-kredite-vergleich-oesterreich/'];
+const gone = ['/zinseszinsrechner/', '/p2p-kredite-vergleich-oesterreich/',
+  '/fusion_tb_category/content/', '/element_category/sections/'];
 for (const path of gone) {
   assert.match(ruleFor(path)?.flags || '', /\bG\b/, path);
   assert.ok(!existsSync('dist' + path + 'index.html') && !sitemap.includes(siteConfig.url + path));
 }
 const redirects = new Map([
+  ['/author/matze/', '/about/'], ['/author/matze/page/2/', '/journal/'],
   ['/news/', '/journal/'], ['/news/page/38/', '/journal/'], ['/journal/page/2/', '/journal/'],
   ['/category/news/', '/journal/'], ['/category/bilder/page/3/', '/journal/bilder/'],
   ['/category/projekte/page/2/', '/projekte/'], ['/category/projekte/vasa2014/page/3/', '/projekte/vasa2014/'],
   ['/tag/wettkampf/page/9/', '/tag/wettkampf/'], ['/feed/', '/feed.xml'],
   ['/sport/werdegang/', '/about/'], ['/sport/ergebnisse/', '/about/ergebnisse/'],
 ]);
+for (const name of ['sitemap_index', 'sitemap', 'wp-sitemap', 'post-sitemap', 'page-sitemap',
+  'category-sitemap', 'post_tag-sitemap', 'author-sitemap', 'fusion_tb_category-sitemap', 'element_category-sitemap']) {
+  redirects.set('/' + name + '.xml', '/sitemap-index.xml');
+}
 for (const path of indexed) {
   if (gone.includes(path)) continue;
   const target = path.replace(/page\/\d+\/$/, '').replace(/^\/(?:category\/)?news\/$/, '/journal/')
@@ -135,6 +162,12 @@ for (const file of pages) {
   }
   const doc = parse(html);
   const nodes = [...walk(doc)];
+  if (path === '/') {
+    const credits = JSON.parse(get(nodes.find(n=>get(n,'data-credits')), 'data-credits'));
+    for (const [key] of collections.pitz) assert.match(credits[key], /Tourismusverband Pitztal/);
+    assert.match(credits.finish, /Severin Wegener/);
+    for (const key of ['start','snow']) assert.match(credits[key], /Chris Riefenberg/);
+  }
   const ids = new Set();
   idsByPage.set(path, ids);
   assert.doesNotMatch(
@@ -196,6 +229,9 @@ for (const file of pages) {
     assert.equal(alt, photos[id]?.alt, 'Outdated alt text for ' + id + ' on ' + path);
   }
   const rendered = normalized(pageBody);
+  if (entry.id === 'wp-5086') assert.ok(rendered.includes('1LiterHOLMENKOLNaturalBikeWash'));
+  if (entry.id === 'wp-1338') assert.ok(rendered.includes('4h19m27s'));
+  if (entry.id === 'wp-887') assert.ok(rendered.includes('InSmåganwardieWeltnochinOrdnung'));
   for (const block of entry.blocks) {
     if (block.html)
       assert.ok(rendered.includes(normalized(parseFragment(block.html))), 'Missing imported text on ' + path);

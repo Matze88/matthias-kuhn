@@ -4,6 +4,7 @@ import { picture, preview, collections, slides } from '../data/tours.js';
 import { gallery } from './gallery.js';
 import { chooseRoute } from './planner.js';
 
+const pitzCredits = JSON.parse($('.film').dataset.credits);
 let active = 0;
 function feature(n) {
   active = (n + slides.length) % slides.length;
@@ -28,6 +29,7 @@ function feature(n) {
     }),
   );
   $('#start').dataset.feature = f.id;
+  $('#feature-credit').hidden = f.id !== 'pitz';
 }
 $('#prev').onclick = () => feature(active - 1);
 $('#next').onclick = () => feature(active + 1);
@@ -45,7 +47,7 @@ $('.place').onclick = $('.film').onclick = () => {
     collections[f.id].map(([key, alt]) => ({
       src: picture(key), thumb: preview(key, 120),
       alt,
-      caption: f.id === 'pitz' ? 'Foto vom Tourismusverband Pitztal' : '',
+      caption: f.id === 'pitz' ? pitzCredits[key] : '',
     })),
   );
 };

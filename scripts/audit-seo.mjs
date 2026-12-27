@@ -56,8 +56,17 @@ for (const file of readdirSync('dist',{recursive:true}).filter(f=>f.endsWith('.h
   }
   if (posts.has(path)) {
     const post = posts.get(path), article = schema('Article');
-    assert.equal(article.author.url, site.url + '/about/');
-    assert.equal(article.author['@id'], schema('Person')['@id']);
+    assert.equal(article.publisher['@id'], schema('Person')['@id']);
+    assert.doesNotMatch(meta('description'), /Fotos von Matthias Kuhn/);
+    if (post.guestAuthor) {
+      assert.deepEqual(article.author, { '@type': 'Person', name: post.guestAuthor });
+      assert.ok(raw.includes('Gastbeitrag von ' + post.guestAuthor), path);
+      assert.ok(!tags.some(t=>attr(t,'rel')==='author'), path + ' links to the publisher as author');
+    } else {
+      assert.equal(article.author.name, site.name);
+      assert.equal(article.author.url, site.url + '/about/');
+      assert.equal(article.author['@id'], schema('Person')['@id']);
+    }
     assert.equal(article.dateModified, lastModified(post));
     assert.ok(Date.parse(article.dateModified) >= Date.parse(article.datePublished));
     if (!post.noindex) assert.equal(dates.get(site.url + path), Date.parse(article.dateModified), path);
