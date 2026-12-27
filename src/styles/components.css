@@ -1228,6 +1228,18 @@ input[type='range'] {
   font-size: 0.86rem;
   font-weight: 600;
 }
+.byline-date::before {
+  content: '·';
+  margin-right: 0.55rem;
+}
+@media (max-width: 34rem) {
+  .guest-author {
+    flex-basis: 100%;
+  }
+  .guest-author + .byline-date::before {
+    content: none;
+  }
+}
 .article-byline a {
   color: var(--ink);
   font-weight: 700;
@@ -2373,7 +2385,7 @@ dialog::backdrop {
     background: linear-gradient(180deg, #07182699, transparent 25%, #07162412 32%, #03162399 60%, #05141fe8);
   }
   .hero-foot {
-    bottom: 24px;
+    bottom: 42px;
   }
   .slides {
     gap: 7px;
@@ -2770,10 +2782,14 @@ dialog::backdrop {
     animation: none !important;
   }
 }
-#start[data-feature='pitz']:after {
-  content: 'Foto · Tourismusverband Pitztal';
+#feature-credit {
+  text-wrap: balance;
+  max-width: calc(100% - 2 * var(--gutter));
+  text-align: right;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px #000;
   position: absolute;
-  bottom: 2px;
+  bottom: 7px;
   right: var(--gutter);
   color: #fff;
   font-size: 11px;

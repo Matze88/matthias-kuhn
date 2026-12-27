@@ -55,9 +55,14 @@ Beim Upload die versteckte Datei `dist/.htaccess` ins Web-Stammverzeichnis über
 - `/news/` und `/category/news/` führen direkt auf `/journal/`.
 - `/category/projekte/` wird zu `/projekte/`. Unterprojekte behalten ihren Slug. `/category/bilder/` wird zu `/journal/bilder/`.
 - Nummerierte Archiv- und Schlagwortseiten leiten mit HTTP 301 auf die passende Übersicht. Der frühere Feed unter `/feed/` führt auf `/feed.xml`.
-- Die beiden entfernten Finanzseiten liefern HTTP 410. Die historische Liste in `src/content/indexed.json` bleibt für die Weiterleitungstests erhalten.
+- Das frühere Autorenprofil unter `/author/matze/` führt auf `/about/`, seine Folgeseiten auf `/journal/`. Die bisherige Yoast-Sitemap und ihre sieben Teil-Sitemaps verweisen per HTTP 301 auf `/sitemap-index.xml`.
+- Die alten Avada-Archive `/fusion_tb_category/content/` und `/element_category/sections/` sowie die beiden entfernten Finanzseiten liefern HTTP 410. Die historische Liste in `src/content/indexed.json` bleibt für die Weiterleitungstests erhalten.
 
 ## Tourenrechner, Bilder und Suchmaschinen
+
+Bei Gastbeiträgen steuert `guestAuthor` die Autorenzeile und die Verfasserangabe in den strukturierten Daten. Matthias Kuhn bleibt Herausgeber. Für die Vasalauf-Galerie 2015 sind die ursprünglichen Titel in `caption` hinterlegt, unabhängig vom Alt-Text. Die Fotografen der Pitz-Nordics-Bilder sind den Metadaten der jeweiligen Aufnahme zugeordnet.
+
+Für die Zeitberechnung, den Streckenvergleich und den Download zählt `km` aus `src/data/tours.js`. Wo der GPS-Track abweicht, bezeichnet `gpsKm` die vollständige Aufzeichnung. Das Höhenprofil nutzt deren Kilometrierung.
 
 Der Menüpunkt Tourenrechner öffnet `/tourenrechner/`. Das Modul `Planner.astro` läuft auch auf der Startseite. Alte Links wie `/?tour=pitz#rechner` und neue Links wie `/tourenrechner/?tour=pitz#rechner` wählen dieselbe Strecke. Unterseiten verlinken auf die neue Seite. Den Rechner mit GPX-Import, Vergleich, Download und einer Ankunft nach Mitternacht testen, wenn sich die Berechnung ändert.
 

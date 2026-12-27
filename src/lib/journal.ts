@@ -4,6 +4,14 @@ import { preview } from '../data/tours.js';
 import photoData from '../content/photos.json';
 export type Entry = CollectionEntry<'journal'>['data'];
 export const photos: Record<string, (typeof photoData)['18']> = photoData;
+// The design files are crops of these archive photos. Only their credits go to the browser.
+export const pitzCredits = {
+  ski: photos['6035'].caption,
+  start: photos['6036'].caption,
+  snow: photos['6034'].caption,
+  finish: photos['6031'].caption,
+  '23': photos['6033'].caption,
+};
 const featured: Record<string, (typeof featuredData)[keyof typeof featuredData]> = featuredData;
 const day = new Intl.DateTimeFormat('de-AT', {
   day: 'numeric',
@@ -49,7 +57,7 @@ export function card(e: Entry) {
 export function searchEntry(e: Entry) {
   return {
     ...card(e),
-    keywords: [featured[e.path]?.keywords, ...e.terms.map((t) => t.name), textOf(e)].join(' '),
+    keywords: [featured[e.path]?.keywords, e.guestAuthor, ...e.terms.map((t) => t.name), textOf(e)].join(' '),
   };
 }
 export async function entries() {

@@ -19,7 +19,7 @@ export const tours = [
     detail: 'Klassisch',
     speed: 12,
     rest: 10,
-    tip: 'Im Pitztal stand ich 2025 zum ersten Mal über 30 km in der klassischen Technik am Start.',
+    tip: '2025 war ich zum ersten Mal bei den Pitz Nordics dabei. Ich bin die 30 km klassisch gelaufen.',
   },
   {
     id: 'weissenbach',
@@ -70,11 +70,14 @@ export const tours = [
     name: 'Walchensee & Peißenberg',
     sport: 'Rennrad',
     photo: '5969',
-    km: 251.4,
-    detail: 'Runde 2024',
+    km: 230,
+    gpsKm: 251.4,
+    distanceLabel: 'RC-Runde',
+    hm: 2000,
+    overHm: true,
     speed: 25,
     rest: 45,
-    tip: 'Die Aufzeichnung umfasst die gesamte Ausfahrt von 2024. Die gemeinsame Runde ab Reutte war mit 230 km kürzer.',
+    tip: 'Auf der gemeinsamen Runde mit dem RC Reutte kamen 2024 knapp über 2.000 Höhenmeter zusammen.',
   },
   {
     id: 'wp-1338',
@@ -103,7 +106,9 @@ export const tours = [
     name: 'König Ludwig Lauf 2023',
     sport: 'Langlauf',
     photo: '5514',
-    km: 41.8,
+    km: 42,
+    gpsKm: 41.8,
+    distanceLabel: 'Rennen',
     detail: 'Klassisch',
     speed: 12,
     rest: 10,
@@ -114,11 +119,13 @@ export const tours = [
     name: 'Skadi Loppet 2018',
     sport: 'Langlauf',
     photo: '1551',
-    km: 40.7,
+    km: 42,
+    gpsKm: 40.7,
+    distanceLabel: 'Rennen',
     detail: 'Bayern',
     speed: 12,
     rest: 10,
-    tip: 'Für das 42-km-Rennen habe ich hier die aufgezeichnete Distanz von 40,7 km zugrunde gelegt.',
+    tip: 'Der Skadi Loppet in Bodenmais war 2018 mein letztes Rennen der Saison.',
   },
   {
     id: 'springclassics',
@@ -133,6 +140,9 @@ export const tours = [
   },
 ];
 export const tourBy = (id) => tours.find((t) => t.id === id);
+export const elevationLabel = (tour) =>
+  (tour.overHm ? 'über ' : '') + tour.hm.toLocaleString('de-DE') + '\u00a0hm';
+
 export const collections = {
   muenchen: [
     ['lake', 'Rennradfahrer am spiegelglatten Plansee in der Morgensonne'],

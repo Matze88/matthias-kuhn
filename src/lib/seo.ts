@@ -31,7 +31,7 @@ export function createArticleSchema(input: {
   published: Date;
   modified?: Date;
   image?: string;
-  authorName: string;
+  guestAuthor?: string;
 }): StructuredData {
   const url = absoluteUrl(input.path);
   return {
@@ -43,7 +43,9 @@ export function createArticleSchema(input: {
     dateModified: (input.modified ?? input.published).toISOString(),
     mainEntityOfPage: url,
     image: input.image ? absoluteUrl(input.image) : undefined,
-    author: { '@type': 'Person', '@id': site.url + '/#author', name: input.authorName, url: absoluteUrl('/about/') },
+    author: input.guestAuthor
+      ? { '@type': 'Person', name: input.guestAuthor }
+      : { '@type': 'Person', '@id': site.url + '/#author', name: site.name, url: absoluteUrl('/about/') },
     publisher: { '@id': `${site.url}/#author` },
   };
 }

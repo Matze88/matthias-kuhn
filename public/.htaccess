@@ -4,6 +4,14 @@ RewriteEngine On
 # Removed pages with no equivalent replacement.
 RewriteRule ^(?:zinseszinsrechner|p2p-kredite-vergleich-oesterreich)/?$ - [G,L]
 
+# Retired Avada taxonomy archives with no public content of their own.
+RewriteRule ^(?:fusion_tb_category/content|element_category/sections)/?$ - [G,L]
+
+# Yoast index, all seven legacy child sitemaps and WordPress aliases.
+RewriteRule ^(?:sitemap_index|sitemap|wp-sitemap|(?:post|page|category|post_tag|fusion_tb_category|element_category|author)-sitemap)\.xml/?$ /sitemap-index.xml [R=301,L]
+RewriteRule ^author/matze/?$ /about/ [R=301,L]
+RewriteRule ^author/matze/page/[0-9]+/?$ /journal/ [R=301,L]
+
 # Consolidate old WordPress archives directly, including numbered pages.
 RewriteRule ^(?:news|category/news)(?:/page/[0-9]+)?/?$ /journal/ [R=301,L]
 RewriteRule ^journal/page/[0-9]+/?$ /journal/ [R=301,L]

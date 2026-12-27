@@ -4,7 +4,7 @@ import { absoluteUrl } from '../lib/seo';
 export async function GET() {
   const posts = (await entries()).filter(e => e.kind === 'post' && !e.noindex);
   const recent = posts.slice(0, 10).map(e =>
-    '- [' + e.title.replace(/[\[\]\n]/g, ' ') + '](' + absoluteUrl(e.path) + ') · ' + e.topic + ', ' + e.date.slice(0,10)
+    '- [' + e.title.replace(/[\[\]\n]/g, ' ') + '](' + absoluteUrl(e.path) + ') · ' + e.topic + ', ' + e.date.slice(0,10) + (e.guestAuthor ? ' · Gastbeitrag von ' + e.guestAuthor : '')
   );
   const text = [
     '# Matthias Kuhn – Touren und Rennen aus Tirol',

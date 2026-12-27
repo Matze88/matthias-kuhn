@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
-import {tours,sportIcons,preview} from '../data/tours.js';
+import {pitzCredits} from '../lib/journal';
+import {tours,sportIcons,preview,elevationLabel} from '../data/tours.js';
 import profiles from '../data/profiles.json';
 import Bookmark from './Bookmark.astro';
 interface Props { path: (id: string) => string; }
@@ -31,15 +32,15 @@ const icon=(sport:string)=>sportIcons[sport as keyof typeof sportIcons];
            width="620" height="400" loading="lazy" alt="" />}
          <span class="sr-only">{tour.name} – {tour.standalone?"Profil öffnen":"Bericht lesen"} · </span>
          <span class="tag"><Icon name={icon(tour.sport)}/>{tour.sport}</span>
-         {tour.id==='pitz'&&<small class="credit">Foto · Tourismusverband Pitztal</small>}
+         {tour.id==='pitz'&&<small class="credit">{pitzCredits.ski}</small>}
        </a>
        {!tour.standalone&&<Bookmark id={tour.id} title={tour.name}/>}
        <h3><a href={href}>{tour.name}</a></h3>
        <div class="facts">
-         <span><Icon name="route"/>{tour.km.toLocaleString('de-AT')} km</span>
-         <span><Icon name={tour.hm?'mountain':tour.detail==='Klassisch'?'snow':'pin'}/>{tour.hm?tour.hm.toLocaleString('de-DE')+' hm':tour.detail}</span>
+         <span><Icon name="route"/>{tour.distanceLabel && tour.distanceLabel+' '}{tour.km.toLocaleString('de-AT')} km</span>
+         <span><Icon name={tour.hm?'mountain':tour.detail==='Klassisch'?'snow':'pin'}/>{tour.hm?elevationLabel(tour):tour.detail}</span>
        </div>
-       <a class="inline" href="#rechner" data-plan={tour.id}><Icon name={recorded?"mountain":"clock"}/>{recorded?"Profil ansehen & Zeit planen":"Meine Zeit berechnen"}<Icon name="right"/></a>
+       <a class="inline" href="#rechner" data-plan={tour.id}><Icon name={recorded?"mountain":"clock"}/>{tour.gpsKm ? 'GPS-Profil · '+tour.gpsKm.toLocaleString('de-AT')+' km' : recorded ? 'Profil ansehen & Zeit planen' : 'Meine Zeit berechnen'}<Icon name="right"/></a>
      </article>
     )})}
   </div>

@@ -112,8 +112,11 @@ export function chooseRoute(id) {
     distance.value = t.km;
     pace.value = t.speed;
     breaks.value = t.rest;
+    const info = t.gpsKm
+      ? `${t.distanceLabel} · ${fmt(t.km)} km. Mein GPS-Track umfasst ${fmt(t.gpsKm)} km. `
+      : '';
     $('#story-ref').innerHTML =
-      `<span>${t.tip}</span>` +
+      `<span>${info}${t.tip}</span>` +
       (t.standalone ? '' : `<a class="inline" href="${url(id)}">Zum Bericht ${I('right')}</a>`);
   } else if (id === 'gpx' && localTrack) {
     distance.value = localTrack.km.toFixed(2);
@@ -249,7 +252,7 @@ function recordedTrack(tour) {
   const points = segments.flatMap((line) =>
     line.map(([mx, my, fraction, ele], i) => ({
       mx, my, ele, move: i === 0,
-      dist: (tour.km * fraction) / 1000,
+      dist: ((tour.gpsKm ?? tour.km) * fraction) / 1000,
       px: 12 + (420 * fraction) / 1000,
     })),
   );
@@ -289,7 +292,10 @@ function showTrack(t) {
   const local = t.id === 'gpx';
   const note = local
     ? 'Streckenskizze ohne Kartenbasis. Entfernungen zwischen aufgezeichneten Punkten, Höhenmeter aus ungeglätteten Messwerten.'
-    : 'Start, Ziel und einzelne Abschnitte sind ausgeblendet. Die Zeit gilt für die gesamte Strecke. Kilometer und Höhen sind Näherungswerte.';
+    : 'Start, Ziel und einzelne Abschnitte sind ausgeblendet. ' +
+      (t.gpsKm
+        ? `Das Profil folgt dem GPS-Track. Für die Ankunftszeit zählen die ${fmt(t.km)} km ${t.distanceLabel === 'RC-Runde' ? 'der RC-Runde' : 'des Rennens'}.`
+        : 'Die Zeit gilt für die gesamte Strecke. Kilometer und Höhen sind Näherungswerte.');
   imported.innerHTML = `<div><h3></h3><small id="track-info"></small>${trackSVG(t)}</div>
  <div><h3>Höhenprofil</h3>${t.hasElev ? trackSVG(t, true) : '<p>Keine vollständigen Höhendaten im Track.</p>'}
  <input type="range" min="0" max="${t.points.length - 1}" value="0" step="1" id="point" aria-label="Position auf der Strecke">
@@ -300,7 +306,7 @@ function showTrack(t) {
   $('#track-info').textContent = local
     ? fmt(t.km, 2) + ' km · ' + t.segments + (t.segments === 1 ? ' Abschnitt' : ' Abschnitte') +
       (t.hasElev ? ' · ' + fmt(t.up, 0) + ' m bergauf · ' + fmt(t.down, 0) + ' m bergab' : '')
-    : fmt(t.km) + ' km gesamt · ' + fmt(t.min) + '–' + fmt(t.max) + ' m im Ausschnitt';
+    : (t.gpsKm ? 'GPS-Track · ' + fmt(t.gpsKm) + ' km' : fmt(t.km) + ' km gesamt') + ' · ' + fmt(t.min) + '–' + fmt(t.max) + ' m im Ausschnitt';
   const pos = $('#point');
   pos.oninput = () => {
     const p = t.points[Number(pos.value)];
@@ -316,7 +322,7 @@ function showTrack(t) {
     }
     $('#where').textContent =
       fmt(p.dist, local ? 2 : 1) +
-      ' km' +
+      (t.gpsKm ? ' km im GPS-Track' : ' km') +
       (t.hasElev ? ' · ' + fmt(p.ele, 0) + ' m Höhe' : '') +
       ' · ' +
       duration(Math.round((60 * p.dist) / Number(pace.value))) +
