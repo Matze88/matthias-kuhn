@@ -4586,28 +4586,28 @@
   },
   "6209": {
     "alt": "Peter und Matthias mit ihren Rennrädern beim Interview zum Race Around Niederösterreich",
-    "caption": "",
+    "caption": "Foto · Martin Steiger",
     "width": 720,
     "height": 1080,
     "small": 360
   },
   "6210": {
     "alt": "Die beiden bepackten Rennräder für das Race Around Niederösterreich 2026",
-    "caption": "",
+    "caption": "Foto · Martin Steiger",
     "width": 1620,
     "height": 1080,
     "small": 540
   },
   "6211": {
     "alt": "Fahrradlicht im nächtlichen Starkregen beim Race Around Niederösterreich",
-    "caption": "",
+    "caption": "Foto · Martin Steiger",
     "width": 720,
     "height": 1080,
     "small": 360
   },
   "6213": {
     "alt": "Peter und Matthias am Mikrofon nach dem Race Around Niederösterreich",
-    "caption": "",
+    "caption": "Foto · Martin Steiger",
     "width": 720,
     "height": 480,
     "small": 540
@@ -4820,6 +4820,41 @@
     "caption": "Cala Goloritzé",
     "width": 1280,
     "height": 720,
+    "small": 540
+  },
+  "7001": {
+    "alt": "Matthias mit seiner Gruppe auf Langlaufskiern vor den verschneiten Bergen in Seefeld",
+    "caption": "Mit meiner Kursgruppe in Seefeld",
+    "width": 810,
+    "height": 1080,
+    "small": 540
+  },
+  "7002": {
+    "alt": "Matthias am Salomon-Stand beim Nordic Opening in der Leutasch",
+    "caption": "Nordic Opening in der Leutasch",
+    "width": 960,
+    "height": 1280,
+    "small": 540
+  },
+  "7003": {
+    "alt": "Matthias auf der Loipe in Seefeld vor sonnenbeschienenen Berggipfeln",
+    "caption": "Auf der Loipe in Seefeld",
+    "width": 810,
+    "height": 1080,
+    "small": 540
+  },
+  "7004": {
+    "alt": "Dunkelrotes Rennrad mit Lenkeraufsatz und zwei Trinkflaschen an einem Leitpfosten am Waldrand",
+    "caption": "Mein Rennrad auf der Runde durchs Voralpenland",
+    "width": 1215,
+    "height": 1620,
+    "small": 540
+  },
+  "7005": {
+    "alt": "Matthias im roten Radtrikot und Gloria mit einer Trinkflasche am Brunnen",
+    "caption": "Mit Gloria am Brunnen",
+    "width": 1215,
+    "height": 1620,
     "small": 540
   }
 }

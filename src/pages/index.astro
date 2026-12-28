@@ -9,7 +9,7 @@ import Sponsors from '../components/Sponsors.astro';
 import {entries} from '../lib/journal';
 const data=await entries();
 const posts=data.filter(e=>e.kind==='post');
-const path=(id:string)=> posts.find(e=>e.id===id)!.path;
+const path=(id:string)=> data.find(e=>e.id===id)!.path;
 const entry=data.find(e=>e.path==='/')!;
 ---
 <BaseLayout>

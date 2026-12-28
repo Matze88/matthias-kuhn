@@ -23,20 +23,20 @@ npm run preview
 
 Die Overrides in `package.json` halten die Astro-Typprüfung mit einer kompatiblen Kombination aus Language Server und astro2tsx lauffähig und verwenden die korrigierte Version von css-what für SVGO. Bei Updates mit `npm ci`, `npm run verify` und `npm audit` prüfen, ob sie entfernt werden können.
 
-Geprüft werden unter anderem die 237 übernommenen WordPress-Einträge, der Suchindex, die Archivnavigation, die Anker, die 48 URLs der übergebenen Liste indexierter Seiten, die Sitemap sowie 689 Fotos mit Vorschaudateien.
+Geprüft werden unter anderem die 237 übernommenen WordPress-Einträge, der Suchindex, die Archivnavigation, die Anker, die 48 URLs der übergebenen Liste indexierter Seiten, die Sitemap sowie alle Fotos mit Vorschaudateien.
 
 ## Inhalte und Funktionen
 
-- In `src/content/journal.json` stehen die 227 Beiträge und 10 Seiten. `src/content.config.ts` definiert das Schema. Die originale WordPress-ID steht in `wpId`. Der Pfad in `path` ist die aktuelle öffentliche URL ohne Domain. Neue Einträge benötigen eine eindeutige ID und einen Pfad, aber keine WordPress-ID.
+- In `src/content/journal.json` stehen die Beiträge und Seiten, darunter die 227 Beiträge und 10 Seiten aus WordPress. `src/content.config.ts` definiert das Schema. Die originale WordPress-ID steht in `wpId`. Der Pfad in `path` ist die aktuelle öffentliche URL ohne Domain. Neue Einträge benötigen eine eindeutige ID und einen Pfad, aber keine WordPress-ID.
 - Die Inhaltsblöcke enthalten kontrolliertes HTML oder geordnete Foto-IDs. HTML wird beim Build direkt ausgegeben. Nur geprüfte redaktionelle Inhalte einfügen. `src/content/photos.json` enthält Maße, Alternativtexte und Bildunterschriften.
-- Die Startseite zeigt sechs aktuelle Beiträge. Die neun früheren Startbilder sind unter `/about/#sportbilder` als fünf Panoramen mit vier alternativen Bildausschnitten für Smartphones eingebunden. Die übrigen Seiten und Artikel verwenden die gemeinsamen Komponenten in `src/components/`.
+- Die Startseite zeigt vier Titelgeschichten und sechs aktuelle Beiträge. Die neun früheren Startbilder sind unter `/about/#sportbilder` als fünf Panoramen mit vier alternativen Bildausschnitten für Smartphones eingebunden. Die übrigen Seiten und Artikel verwenden die gemeinsamen Komponenten in `src/components/`.
 - `src/data/featured.json` enthält die ausgewählten Teaser aus dem Entwurf. Die Touren, Streckendaten und Titelgeschichten stehen in `src/data/tours.js`. Die Themenfilter ergänzen die ursprünglichen Kategorien und Schlagwörter.
 - Unter `/journal/` stehen alle Beiträge als HTML-Links bereit. Mit JavaScript erscheinen jeweils zwölf Beiträge, mit Themenfiltern und Volltextsuche. Projekte, Bilder und Schlagwörter haben jeweils eine eigene Übersicht ohne nummerierte Folgeseiten. Der RSS-Feed unter `/feed.xml` enthält die jüngsten 20 Beiträge. Die Volltextsuche lädt `/suche.json` bei Bedarf. Merkliste und Skipflege-Checkliste verwenden den lokalen Browserspeicher. GPX-Dateien werden im geöffneten Tab verarbeitet.
 - `scripts/assets.mjs` liest beim Astro-Start die lokalen Schriften, Logos und Titelbilder aus der freigegebenen HTML-Vorlage unter `design/` und entpackt die WebP-Archive aus `media/`. Deshalb gehören beide Verzeichnisse zum Projekt. Die erzeugten Verzeichnisse `public/fotos/` und `public/design/` sind vom Git-Stand ausgeschlossen.
 
 ## Strecken und Höhenprofile
 
-Die zwölf Einträge in `src/data/tours.js` liefern die Planungswerte. Zehn davon haben vereinfachte Aufzeichnungen in `src/data/profiles.json`. Die Schlüssel entsprechen den Beitrags-IDs. Die Munich Springclassics haben keinen eigenen Beitrag. Die Ausfahrt nach München 2026 und die Walchensee-Runde 2024 sind getrennte Touren. Gleiches gilt für die unterschiedlichen Jahrgänge von Vasaloppet und Lechlauf.
+Die zwölf Einträge in `src/data/tours.js` liefern die Planungswerte. Zehn davon haben vereinfachte Aufzeichnungen in `src/data/profiles.json`. Die Schlüssel entsprechen den Beitrags-IDs. Die FSF Munich Spring Classic hat eine eigene Streckenseite unter `/touren/fsf-munich-spring-classic/`. Sie ist über die Suche, die Merkliste und den Tourenrechner erreichbar. Die Zeitplanung verwendet die 306,8 km lange GPS-Runde aus 2024. Die Ausfahrt nach München 2026 und die Walchensee-Runde 2024 sind getrennte Touren. Gleiches gilt für die unterschiedlichen Jahrgänge von Vasaloppet und Lechlauf.
 
 Die Skizzen bestehen aus getrennten Linienzügen mit je vier ganzen Zahlen pro Punkt (x und y im Zeichenbereich, Position in Tausendsteln der Gesamtstrecke, Höhe auf fünf Meter gerundet). Der Rechner verwendet die volle Planungsdistanz, die je nach Rennen von der GPS-Messung abweichen kann. Die Skizzen sind keine Navigationsdaten.
 
@@ -82,7 +82,7 @@ Der Build erzeugt mit Sharp lokale WebP-Vorschauen in `public/design/preview/` u
 
 ## Einmaliger Import
 
-Für einen normalen Build ist kein Neuimport nötig. Die Skripte unter `scripts/migration/` dienen der Reproduktion aus dem ursprünglichen Export. Ein erneuter Import überschreibt die erzeugten Inhaltsdateien. In einer separaten Arbeitskopie mit Python 3, beautifulsoup4 und lxml ausführen. Die privaten Quelldateien und das temporäre Verzeichnis liegen außerhalb dieses Repositorys.
+Für einen normalen Build ist kein Neuimport nötig. Die Skripte unter `scripts/migration/` dienen der Reproduktion aus dem ursprünglichen Export. Ein erneuter Import überschreibt die erzeugten Inhaltsdateien. Später ergänzte Seiten, Beiträge und Bilddaten sind im WordPress-Export nicht enthalten. Beim Abgleich die Einträge ohne `wpId` und ihre Fotodaten beibehalten. In einer separaten Arbeitskopie mit Python 3, beautifulsoup4 und lxml ausführen. Die privaten Quelldateien und das temporäre Verzeichnis liegen außerhalb dieses Repositorys.
 
 ```sh
 python3 scripts/migration/photos.py ../upload ../tmp

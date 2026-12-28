@@ -14,6 +14,26 @@
 .article-cover img {
   height: auto;
 }
+.post[data-post="nordic-opening"] .picture img {
+  object-position: center 57%;
+}
+#beitrag-nordic-opening .article-cover img {
+  aspect-ratio: 1.65;
+  object-position: center 57%;
+}
+@media (max-width: 550px) {
+  #beitrag-nordic-opening .article-cover img {
+    aspect-ratio: 1.28;
+    object-position: center;
+  }
+  #beitrag-nordic-opening .article-cover .btn {
+    left: 12px;
+    right: auto;
+  }
+}
+:is(#beitrag-nordic-opening, #beitrag-springclassics) .gallery-frame img {
+  aspect-ratio: 3 / 4;
+}
 .article-cover.small-cover:not(.project-cover) img {
   object-fit: contain;
   max-height: 420px;

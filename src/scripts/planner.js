@@ -117,7 +117,7 @@ export function chooseRoute(id) {
       : '';
     $('#story-ref').innerHTML =
       `<span>${info}${t.tip}</span>` +
-      (t.standalone ? '' : `<a class="inline" href="${url(id)}">Zum Bericht ${I('right')}</a>`);
+      `<a class="inline" href="${url(id)}">${t.linkLabel || 'Zum Bericht'} ${I('right')}</a>`;
   } else if (id === 'gpx' && localTrack) {
     distance.value = localTrack.km.toFixed(2);
     $('#story-ref').textContent =

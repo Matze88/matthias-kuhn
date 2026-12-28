@@ -1,11 +1,21 @@
 ---
-import {pitzCredits} from '../lib/journal';
+import {photos,photoURL,pitzCredits} from '../lib/journal';
 import Icon from './Icon.astro';
-import {slides,collections,preview} from '../data/tours.js';
+import {slides,collections,picture,preview} from '../data/tours.js';
 import Bookmark from './Bookmark.astro';
 import Underline from './Underline.astro';
 interface Props {path:(id:string)=>string}
 const {path}=Astro.props;
+const albums = Object.fromEntries(Object.entries(collections).map(([id,items]) => [
+  id, items.map(([key,alt]) => ({
+    src:picture(key), thumb:preview(key,120), alt,
+    caption:id==='pitz' ? pitzCredits[key as keyof typeof pitzCredits] : '',
+  })),
+]));
+albums.ran = ['6211','6210','6209','6241','6208'].map(key=>({
+  src:photoURL(key), thumb:photoURL(key,true), alt:photos[key].alt, caption:photos[key].caption,
+}));
+const firstAlbum=albums[slides[0].id];
 ---
 <section id="start" class="hero" aria-roledescription="Karussell" aria-label="Ausgewählte Geschichten">
   <div class="backdrop" aria-hidden="true">
@@ -18,18 +28,19 @@ const {path}=Astro.props;
     </div>
     <div class="frame photo1"><template><img src="/design/5.webp" srcset="/design/preview/5-960.webp 960w, /design/5.webp 1280w" sizes="100vw" width="1280" height="853" alt=""/></template></div>
     <div class="frame photo2"><template><img src="/design/ski.webp" srcset="/design/preview/ski-1200.webp 1200w, /design/ski.webp 1800w" sizes="100vw" width="1800" height="1350" alt=""/></template></div>
+    <div class="frame ran-photo"><template><img src={albums.ran[0].src} width="720" height="1080" alt=""/></template></div>
   </div>
   <div class="wrap hero-inside">
    <div class="hero-copy" aria-live="polite" aria-atomic="true">
      {slides.map((slide,i)=>(
-       <div class="feature" hidden={i!==0}>
+       <div class="feature" data-album={JSON.stringify(albums[slide.id])} hidden={i!==0}>
          <div class="eyebrow"><Icon name={slide.icon}/> {slide.type}<b class="sep"></b>{slide.where}</div>
          <div class="headline" role={i?'heading':undefined} aria-level={i?'2':undefined}>
            {i===0 ? <h1>{slide.title}<br/>{slide.prefix+' '}<span>{slide.word}<Underline/></span><span class="stop">.</span></h1>
              : <div class="hero-title">{slide.title}<br/><span>{slide.word}<Underline/></span><span class="stop">.</span></div>}
          </div>
          <div class="facts">{slide.info.map(([icon,t])=><span><Icon name={icon}/>{t}</span>)}</div>
-         <div class="hero-call"><a class="btn light" href={path(slide.id)}>{slide.cta}<Icon name="right"/></a><Bookmark id={slide.id} title={slide.word} glass/></div>
+         <div class="hero-call"><a class="btn light" href={path(slide.id)}>{slide.cta}<Icon name="right"/></a><Bookmark id={slide.id} title={[slide.title,slide.prefix,slide.word].filter(Boolean).join(' ')} glass/></div>
        </div>
      ))}
    </div>
@@ -41,12 +52,12 @@ const {path}=Astro.props;
     <div class="slides">
      <button class="ico glass" id="prev" aria-label="Vorige Geschichte"><Icon name="left"/></button>
      <button class="ico glass" id="next" aria-label="Nächste Geschichte"><Icon name="right"/></button>
-     <div class="counter"><strong>01</strong><span><b></b></span>03</div>
+     <div class="counter"><strong>01</strong><span><b style={{width:100/slides.length+'%'}}></b></span>{String(slides.length).padStart(2,'0')}</div>
     </div>
-    <button class="film" data-credits={JSON.stringify(pitzCredits)} aria-haspopup="dialog" aria-label="5 Fotos – Bildergalerie öffnen">
-       <span class="film-stack">{collections.muenchen.slice(1,4).map(([key])=><img src={preview(key,120)} width="53" height="39" alt="" />)}</span>5 Fotos <Icon name="expand"/>
+    <button class="film" aria-haspopup="dialog" aria-label={firstAlbum.length+' Fotos – Bildergalerie öffnen'}>
+       <span class="film-stack">{firstAlbum.slice(1,4).map(({thumb})=><img src={thumb} width="53" height="39" alt="" />)}</span><span class="film-count">{firstAlbum.length} Fotos</span> <Icon name="expand"/>
     </button>
    </div>
   </div>
-  <small id="feature-credit" hidden>Galerie · Tourismusverband Pitztal, Chris Riefenberg und Severin Wegener</small>
+  <small id="feature-credit" hidden></small>
  </section>

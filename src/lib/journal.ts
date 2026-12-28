@@ -47,7 +47,7 @@ export function card(e: Entry) {
     id: e.id,
     title: e.title,
     cat: e.topic,
-    date: displayDate(e),
+    date: e.kind==='post' ? displayDate(e) : '',
     url: e.path,
     desc: special?.desc || e.description,
     image: special ? preview(special.image, 420) : key ? photoURL(key, true) : '',

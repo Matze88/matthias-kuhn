@@ -1,5 +1,72 @@
 [
   {
+    "id": "springclassics",
+    "title": "FSF Munich Spring Classic",
+    "path": "/touren/fsf-munich-spring-classic/",
+    "kind": "page",
+    "date": "2026-12-28T13:00:00",
+    "published": "2026-12-28T12:00:00Z",
+    "modified": "2026-12-28T12:00:00Z",
+    "description": "Mit dem Rennrad über 50 Anstiege südlich von München. Fotos von der FSF Munich Spring Classic und das Höhenprofil meiner 306,8 km langen Runde von 2024.",
+    "topic": "Rennrad",
+    "terms": [],
+    "cover": "",
+    "headings": [],
+    "blocks": [
+      {
+        "html": "<p>Für die <strong>FSF Munich Spring Classic</strong> trifft sich die Rennrad-Community traditionell Ende April oder Anfang Mai südlich von München. Auf rund 300 Kilometern durchs bayerische Voralpenland kommen etwa 4.000 Höhenmeter zusammen.</p>\n<p>Was diese Ultracycling-Runde so anspruchsvoll macht? Über 50 steile Anstiege. Kaum hat man auf der Abfahrt ein bisschen verschnauft, geht’s schon wieder bergauf.</p>\n"
+      },
+      {
+        "photos": [
+          "7004",
+          "7005"
+        ]
+      },
+      {
+        "html": "<p>Auf meiner Runde 2024 waren es laut GPS <strong>306,8 Kilometer</strong>. Im <a href=\"/tourenrechner/?tour=springclassics#rechner\">Tourenrechner</a> siehst du das Höhenprofil und kannst mit dieser Distanz deine Fahrzeit planen. Die Pausen zum Essen und Wasserholen würd ich gleich mit einrechnen.</p>\n"
+      }
+    ],
+    "noindex": false
+  },
+  {
+    "id": "nordic-opening",
+    "title": "Mein erstes Nordic Opening als Langlauflehrer",
+    "path": "/2026/12/nordic-opening-leutasch-langlaufkurs-seefeld/",
+    "kind": "post",
+    "date": "2026-12-21T09:00:00",
+    "published": "2026-12-21T08:00:00Z",
+    "modified": "2026-12-28T12:00:00Z",
+    "description": "Zwei motivierte Gruppen und ein ziemlich gut gelaunter Langlauflehrer. So war mein Dezember in der Leutasch und in Seefeld.",
+    "topic": "Langlauf",
+    "terms": [
+      {
+        "name": "XC-Ski",
+        "path": "/tag/xc-ski/"
+      },
+      {
+        "name": "Training",
+        "path": "/tag/training/"
+      }
+    ],
+    "cover": "7001",
+    "headings": [],
+    "blocks": [
+      {
+        "html": "<p>Wenn ich mir das Gruppenfoto aus Seefeld so anschau, frag ich mich schon, wer von uns eigentlich am meisten Spaß gehabt hat. Ich war da sicher ganz vorne mit dabei!</p>\n<p>Los ging’s für mich heuer beim <strong>Nordic Opening in der Leutasch</strong>. Zum ersten Mal war ich dort als Langlauflehrer dabei. Meine Schüler waren von Anfang an voll motiviert. Da macht das Unterrichten gleich doppelt Spaß.</p>\n<p>Vom <strong>17. bis 20. Dezember</strong> hab ich dann für die Skatingschule einen viertägigen Kurs in <strong>Seefeld</strong> gegeben. Und auch da hab ich wieder so eine motivierte Truppe erwischt.</p>\n"
+      },
+      {
+        "photos": [
+          "7002",
+          "7003"
+        ]
+      },
+      {
+        "html": "<p>Danke euch allen für die lässigen Tage auf der Loipe. Mir hat’s richtig getaugt!</p>\n"
+      }
+    ],
+    "noindex": false
+  },
+  {
     "id": "sardinien",
     "wpId": 6527,
     "title": "Sardinien rund um Santa Maria Navarrese – Wandern, Buchten und Meer",
@@ -309,7 +376,7 @@
     "kind": "post",
     "date": "2026-05-18T09:43:44",
     "published": "2026-05-18T07:43:44Z",
-    "modified": "2026-05-19T08:09:17Z",
+    "modified": "2026-12-28T12:00:00Z",
     "description": "600 Kilometer im Duo, stundenlanger Regen und ein erster Platz im Unsupported-Team.",
     "topic": "Rennrad",
     "terms": [

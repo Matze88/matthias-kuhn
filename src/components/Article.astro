@@ -23,7 +23,7 @@ const cover=e.cover&&!inlineIds.includes(e.cover)&&photos[e.cover];
 const numPhotos=new Set([e.cover,...albumIds(e),...inlineIds].filter(Boolean)).size;
 const checklist=e.id==='skiwachs';
 const headings=checklist?[...e.headings,{id:'checkliste',label:'Checkliste für die Werkbank'}]:e.headings;
-const crumbs=[{name:'Startseite',path:'/'},...(post?[{name:'Journal',path:'/journal/'}]:e.path==='/about/ergebnisse/'?[{name:'Über mich',path:'/about/'}]:[]),{name:e.title,path:e.path}];
+const crumbs=[{name:'Startseite',path:'/'},...(post?[{name:'Journal',path:'/journal/'}]:tour?[{name:'Touren & Rennen',path:'/#touren'}]:e.path==='/about/ergebnisse/'?[{name:'Über mich',path:'/about/'}]:[]),{name:e.title,path:e.path}];
 const descriptions: Record<string, string> = {
   '/about/': 'Vom ersten Langlaufrennen in Breitenwang bis zu Ski Classics. Mein Weg als Ausdauersportler und Gründer von mk-newmedia in Reutte.',
   '/about/ergebnisse/': 'Meine Wettkampfergebnisse nach Saison mit Datum, Ort, Distanz und Platzierung bei Langlaufrennen, Radmarathons und Laufbewerben.',
@@ -53,7 +53,7 @@ if(e.path==='/about/') schema.push({
           {crumbs.slice(0,-1).map(c=><><a href={c.path}>{c.name}</a> / </>)}
           <span aria-current="page">{e.title}</span>
         </nav>
-        {post&&<p class="overline">{e.topic}</p>}
+        {(post||tour)&&<p class="overline">{e.topic}</p>}
         <h1 class="article-title">{title.replace('Datenschutzerklärung', 'Datenschutz\u00aderklärung')}</h1>
         {post&&<>
           {!e.id.startsWith('wp-')&&<p class="article-deck">{card(e).desc}</p>}
@@ -76,6 +76,7 @@ if(e.path==='/about/') schema.push({
       <div class:list={['article-layout',{'single-column':!headings.length&&!tour}]}>
         {(headings.length>0||tour)&&<aside class="article-sidebar">
           {tour&&<a class="inline" href={'/tourenrechner/?tour='+tour.id+'#rechner'}><Icon name="clock"/>Zeit für {tour.km.toLocaleString('de-AT')} km berechnen</a>}
+          {tour&&!post&&<Bookmark id={e.id} title={e.title}/>}
           {headings.length>0&&<details class="article-toc" open={headings.length<=8}>
             <summary>{post?'In diesem Beitrag':'Auf dieser Seite'}</summary>
             <ol>{headings.map(h=><li><a href={'#'+h.id}>{h.label}</a></li>)}</ol>
@@ -108,7 +109,7 @@ if(e.path==='/about/') schema.push({
           {e.path==='/about/'&&<a class="btn primary" href="/about/ergebnisse/">Meine Ergebnisse <Icon name="right"/></a>}
           <div class="article-end">
             {e.terms.length>0&&<nav class="article-tags" aria-label="Kategorien und Schlagwörter">{e.terms.map(t=><a href={t.path}>{t.name}</a>)}</nav>}
-            <a class="text-link" href={post?'/journal/':'/'}><Icon name="left"/>{post?'Zum Journal':'Zur Startseite'}</a>
+            <a class="text-link" href={post?'/journal/':tour?'/#touren':'/'}><Icon name="left"/>{post?'Zum Journal':tour?'Alle Touren und Rennen':'Zur Startseite'}</a>
           </div>
         </div>
       </div>

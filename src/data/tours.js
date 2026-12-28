@@ -129,19 +129,22 @@ export const tours = [
   },
   {
     id: 'springclassics',
-    name: 'Munich Springclassics',
+    name: 'FSF Munich Spring Classic',
     sport: 'Rennrad',
-    standalone: true,
+    photo: '7004',
+    distanceLabel: 'GPS 2024',
     km: 306.8,
-    detail: 'Runde 2024',
+    hm: 4000,
+    approximateHm: true,
+    linkLabel: 'Zur Strecke und den Fotos',
     speed: 25,
     rest: 90,
-    tip: 'Plane für die Runde über 300 km auch längere Verpflegungsstopps ein. Die Zeitberechnung umfasst die gesamte Distanz.',
+    tip: 'Die FSF Munich Spring Classic führt über mehr als 50 Anstiege durchs Voralpenland. Der Rechner nutzt die 306,8 km meiner GPS-Aufzeichnung von 2024.',
   },
 ];
 export const tourBy = (id) => tours.find((t) => t.id === id);
 export const elevationLabel = (tour) =>
-  (tour.overHm ? 'über ' : '') + tour.hm.toLocaleString('de-DE') + '\u00a0hm';
+  (tour.overHm ? 'über ' : tour.approximateHm ? 'ca. ' : '') + tour.hm.toLocaleString('de-DE') + '\u00a0hm';
 
 export const collections = {
   muenchen: [
@@ -208,11 +211,28 @@ export const slides = [
     type: 'Langlauf',
     where: 'Tirol',
     note: 'Pitz Nordics',
+    credit: 'Galerie · Tourismusverband Pitztal, Chris Riefenberg und Severin Wegener',
     cta: 'Rennen entdecken',
     info: [
       ['route', '30 km'],
       ['snow', 'Klassisch'],
       ['pin', 'Pitztal'],
+    ],
+  },
+  {
+    id: 'ran',
+    title: 'Zu zweit beim',
+    prefix: '',
+    word: 'RAN 2026',
+    icon: 'bike',
+    type: 'Rennrad',
+    where: 'Niederösterreich',
+    note: '22 Stunden Regen',
+    cta: 'Zum Rennbericht',
+    info: [
+      ['route', '600 km'],
+      ['mountain', '6.000 hm'],
+      ['clock', '28 h'],
     ],
   },
 ];
