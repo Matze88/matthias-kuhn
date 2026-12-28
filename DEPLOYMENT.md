@@ -17,7 +17,7 @@ Der Workflow **Deploy production** baut und testet Pull Requests ohne Zugangsdat
 
 ## Prüfen und veröffentlichen
 
-Unter **Actions → Deploy production → Run workflow** den Branch `main` wählen. Das Ziel ist fest auf `/ci-pipeline/matthias-kuhn-prod` eingestellt. Nur wenn der SFTP-Zugang schon direkt in `/ci-pipeline` startet und dieses Verzeichnis als `/` sieht, die Option `ci_pipeline_is_root` aktivieren. Dann lautet der sichtbare Pfad `/matthias-kuhn-prod`. Es gibt keinen automatischen Wechsel in ein anderes Verzeichnis.
+Unter **Actions → Deploy production → Run workflow** den Branch `main` wählen. Der vorhandene SFTP-Zugang von mk-newmedia sieht `/ci-pipeline` als Stammverzeichnis `/`. Deshalb ist `ci_pipeline_is_root` standardmäßig aktiviert. Der SFTP-Zielpfad lautet `/matthias-kuhn-prod`, der vollständige Pfad bei IONOS `/ci-pipeline/matthias-kuhn-prod`. Die Option nur deaktivieren, falls ein anderer Zugang den übergeordneten Ordner mit `/ci-pipeline` anzeigt. Es gibt keinen automatischen Wechsel in ein anderes Verzeichnis. Die Nachbarordner `prod` und `staging` bleiben unverändert.
 
 1. Zuerst **check** ausführen. Der Workflow prüft den Build, den [IONOS-Hostschlüssel](https://www.ionos.de/hilfe/hosting/ssh-zugaenge-einrichten-und-verwalten/uebersicht-der-ssh-fingerabdruecke-im-ionos-webhosting/), den SFTP-Login auf Port 22 und die Zielstruktur. Er schreibt nichts auf den Server. Schreibrechte und SMTP-Anmeldung werden dabei nicht getestet.
 2. Für den Upload **publish** wählen. Das Ziel muss anfangs fehlen oder bis auf `.well-known` leer sein. Bei späteren Läufen dient `.matthias-kuhn-release` als Kennung. Der Workflow bricht bei fremden Inhalten ohne Kennung oder einer erkannten WordPress-Installation ab.
