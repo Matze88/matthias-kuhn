@@ -1,0 +1,122 @@
+name: Deploy production
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Aktion für matthias-kuhn.at"
+        type: choice
+        options: [check, publish]
+        default: check
+        required: true
+      ci_pipeline_is_root:
+        description: "Nur aktivieren, wenn das SFTP-Stammverzeichnis bereits /ci-pipeline ist"
+        type: boolean
+        default: false
+      verify_domain:
+        description: "Kontaktseite auf matthias-kuhn.at prüfen (erst nach der Domainumstellung)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Astro, Mail und SFTP testen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      REQUIRE_SMTP: '1'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, openssl
+          coverage: none
+          tools: composer:v2
+      - name: Abhängigkeiten installieren
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-paramiko openssh-sftp-server
+          npm install --global npm@12.2.3
+          npm ci
+          composer --working-dir=server validate --strict
+          composer --working-dir=server install --prefer-dist --no-dev --no-scripts --no-plugins --no-interaction
+      - name: Abhängigkeiten auf Sicherheitsmeldungen prüfen
+        run: |
+          npm audit --audit-level=high
+          composer --working-dir=server audit --locked --no-dev
+      - name: Website und Kontaktformular prüfen
+        run: |
+          npm run verify
+          php -l dist/api/contact.php
+          php server/tests/contact.php
+          /usr/bin/python3 scripts/test_deploy.py
+      - name: Geprüften Build mit .htaccess verpacken
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: tar -czf "$RUNNER_TEMP/site.tar.gz" dist
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        with:
+          name: website
+          path: ${{ runner.temp }}/site.tar.gz
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  production:
+    name: IONOS · ${{ inputs.mode }}
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: prod
+    concurrency:
+      group: matthias-kuhn-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: website
+          path: ${{ runner.temp }}
+      - name: Build und SFTP vorbereiten
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-paramiko
+          tar -xzf "$RUNNER_TEMP/site.tar.gz"
+      - name: SFTP-Ziel prüfen oder freigeben
+        env:
+          PROD_SFTP_HOST: ${{ secrets.PROD_SFTP_HOST }}
+          PROD_SFTP_USER: ${{ secrets.PROD_SFTP_USER }}
+          PROD_SFTP_PASSWORD: ${{ secrets.PROD_SFTP_PASSWORD }}
+          PROD_SMTP_PASSWORD: ${{ inputs.mode == 'publish' && secrets.PROD_SMTP_PASSWORD || '' }}
+          PUBLISH: ${{ inputs.mode == 'publish' }}
+          JAILED: ${{ inputs.ci_pipeline_is_root }}
+        run: |
+          args=()
+          if [[ "$PUBLISH" == true ]]; then args+=(--publish); fi
+          if [[ "$JAILED" == true ]]; then args+=(--ci-pipeline-is-root); fi
+          /usr/bin/python3 scripts/deploy.py "${args[@]}"
+      - name: Live-Kontaktseite ohne E-Mail-Versand prüfen
+        if: inputs.verify_domain
+        run: |
+          curl -fsS --max-time 20 https://matthias-kuhn.at/kontakt/ -o "$RUNNER_TEMP/form.html"
+          grep -q 'action="/api/contact.php"' "$RUNNER_TEMP/form.html"
+          code=$(curl -sS --max-time 20 -H 'Accept: application/json' -o "$RUNNER_TEMP/api.json" -w '%{http_code}' https://matthias-kuhn.at/api/contact.php)
+          test "$code" = 405
+          grep -q '"ok":false' "$RUNNER_TEMP/api.json"

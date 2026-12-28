@@ -1,0 +1,16 @@
+{
+  "name": "matthias-kuhn/contact-endpoint",
+  "description": "Serverseitiger SMTP-Endpunkt für das Kontaktformular auf matthias-kuhn.at.",
+  "license": "proprietary",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "phpmailer/phpmailer": "^7.0.0"
+  },
+  "config": {
+    "vendor-dir": "api/vendor",
+    "optimize-autoloader": true,
+    "sort-packages": true,
+    "allow-plugins": {}
+  }
+}

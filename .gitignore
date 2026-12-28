@@ -35,3 +35,7 @@ public/wp-content/uploads/2013/06/*
 *.[fF][iI][tT]
 *.[fF][iI][tT].[gG][zZ]
 *.[gG][pP][xX].[gG][zZ]
+
+# Lokale PHP-Abhängigkeiten und private Mailkonfiguration
+server/api/vendor/
+.matthias-kuhn-private/

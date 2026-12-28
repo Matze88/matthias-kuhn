@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "check": "astro check",
     "build": "astro build",
-    "postbuild": "node scripts/indexnow.mjs prepare",
+    "postbuild": "node scripts/prepare-server.mjs && node scripts/indexnow.mjs prepare",
     "indexnow": "node scripts/indexnow.mjs",
     "preview": "astro preview",
     "audit": "node scripts/audit-site.mjs && node scripts/audit-journal.mjs && node scripts/audit-seo.mjs",
@@ -31,7 +31,8 @@
   "packageManager": "npm@12.2.3",
   "overrides": {
     "svgo@4.1.0": {
-      "css-what": "8.1.0"
+      "css-what": "8.1.0",
+      "css-select": "7.0.0"
     },
     "@astrojs/check": {
       "@astrojs/language-server": {

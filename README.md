@@ -21,7 +21,7 @@ npm run preview
 
 `verify` führt die Typprüfung, den Build und die Prüfungen unter `scripts/audit-*.mjs` aus. Die produktionsfähigen Dateien liegen in `dist/`. Die Website verwendet absolute Pfade ab dem Domain-Stamm. Die lokale Vorschau befüllt keine externe Hosting-Umgebung.
 
-Die Overrides in `package.json` halten die Astro-Typprüfung mit einer kompatiblen Kombination aus Language Server und astro2tsx lauffähig und verwenden die korrigierte Version von css-what für SVGO. Bei Updates mit `npm ci`, `npm run verify` und `npm audit` prüfen, ob sie entfernt werden können.
+Die Overrides in `package.json` halten die Astro-Typprüfung mit einer kompatiblen Kombination aus Language Server und astro2tsx lauffähig und aktualisieren für SVGO gezielt css-what sowie css-select mit domutils 4. Bei Updates mit `npm ci`, `npm run verify` und `npm audit` prüfen, ob sie entfernt werden können.
 
 Geprüft werden unter anderem die 237 übernommenen WordPress-Einträge, der Suchindex, die Archivnavigation, die Anker, die 48 URLs der übergebenen Liste indexierter Seiten, die Sitemap sowie alle Fotos mit Vorschaudateien.
 
@@ -44,7 +44,7 @@ Originalaufzeichnungen nur außerhalb des Repositories verarbeiten. Start- und Z
 
 ## Vor dem Livegang
 
-Die Kontaktseite öffnet einen E-Mail-Entwurf im Mailprogramm. Für einen direkten Versand über den Webserver muss ein eigener Versanddienst eingerichtet und getestet werden. Externe Videos und Aktivitäten öffnen sich über Links. Es sind keine Tracking-Skripte oder WordPress-Plugins aktiv. Die Cookie-Seite beschreibt die lokalen Funktionen.
+Das Kontaktformular sendet über PHP und SMTP. Bei einem Fehler bleiben die Eingaben im Browser und lassen sich ins Mailprogramm übernehmen. Für das Hosting gelten die [Anleitung für IONOS und das Kontaktformular](DEPLOYMENT.md) und die dort beschriebenen Tests. Externe Videos und Aktivitäten öffnen sich über Links. Es sind keine Tracking-Skripte oder WordPress-Plugins aktiv. Die Cookie-Seite beschreibt die lokalen Funktionen.
 
 Impressum, Datenschutzerklärung und Hinweise zum Browserspeicher stehen in `src/components/Legal.astro`. Beim erneuten Import werden die alten WordPress-Texte für diese Seiten übersprungen. Für IONOS Webhosting Premium (Vertragsbeginn 2008) sind anonymisierte IP-Adressen und bis zu acht Wochen Aufbewahrung der Zugriffsprotokolle hinterlegt. Bei einem Tarifwechsel die [IONOS-Hinweise zu Logdateien](https://www.ionos.de/hilfe/hosting/log-dateien/hinweise-zu-logdateien/) erneut abgleichen. Vor dem Livegang mögliche Drittlandtransfers und serverseitig gesetzte Cookies prüfen. Das Hosting, die Weiterleitung alter Sonderpfade und die Auslieferung der 404-Seite sind auf dem Zielserver zu prüfen.
 
@@ -74,7 +74,7 @@ Der Build erzeugt mit Sharp lokale WebP-Vorschauen in `public/design/preview/` u
 
 ## Livegang und IndexNow
 
-1. Die vollständige Ausgabe aus `dist/` einschließlich `.htaccess` veröffentlichen. Die produktive Domain ist `https://matthias-kuhn.at`. Bei vorgeschalteter TLS-Terminierung die HTTPS-Erkennung am Hosting testen. Auf dem Zielserver die alte und neue URL eines Beitragsarchivs, die 404-Seite und beide entfernten Finanzseiten prüfen.
+1. Den geprüften Build über den manuellen Workflow `Deploy production` veröffentlichen. Die produktive Domain ist `https://matthias-kuhn.at`. Bei vorgeschalteter TLS-Terminierung die HTTPS-Erkennung am Hosting testen. Auf dem Zielserver die alte und neue URL eines Beitragsarchivs, die 404-Seite und beide entfernten Finanzseiten prüfen.
 2. Header, Komprimierung und Browsercache im Netzwerk-Tab prüfen. Apache liefert bei aktiven Modulen `mod_headers`, `mod_filter` und `mod_deflate` Sicherheitsheader, Cache-Regeln und komprimierbare Textdateien mit gzip aus. Das Einbinden neuer externer Dienste erfordert eine Prüfung der Content Security Policy.
 3. In der Google Search Console und bei Bing Webmaster Tools die Sitemap `https://matthias-kuhn.at/sitemap-index.xml` einreichen. Nach dem Wechsel die Indexierung von Journal, Rechner und Profil sowie die Core Web Vitals kontrollieren.
 4. Optional für IndexNow einen eigenen Schlüssel als Umgebungsvariable `INDEXNOW_KEY` bereitstellen. Beim Build mit npm entsteht die öffentliche Verifizierungsdatei im Stamm von `dist/`. Den Schlüssel außerhalb des Repositorys verwalten. Ohne Variable entfällt diese Datei.

@@ -2,22 +2,77 @@
 import {site} from '../data/site';
 import Icon from './Icon.astro';
 ---
-<p>Du erreichst mich unter <a href={'mailto:'+site.entity.email}>{site.entity.email}</a>. Das Formular bereitet eine E-Mail vor. Du kannst sie in deinem Mailprogramm prüfen und dort absenden.</p>
-<form class="contact" action={'mailto:'+site.entity.email} method="post" enctype="text/plain">
+<p>Du hast eine Frage zu einer Tour oder einem Rennen? Schreib mir hier oder direkt an <a href={'mailto:'+site.entity.email}>{site.entity.email}</a>.</p>
+<form class="contact" action="/api/contact.php" method="post">
   <label>Name (Pflichtfeld)<input type="text" name="name" autocomplete="name" required maxlength="120"/></label>
   <label>E-Mail-Adresse (Pflichtfeld)<input type="email" name="email" autocomplete="email" required maxlength="254"/></label>
   <label>Betreff<input name="subject" maxlength="160" /></label>
-  <label>Nachricht<textarea name="message" rows="6" maxlength="1800"></textarea></label>
-  <p>Ich verwende deine Angaben, um deine Anfrage zu bearbeiten. <a href="/datenschutzerklaerung/#kontakt">Mehr zum Datenschutz bei Anfragen</a></p>
-  <button class="btn primary">Im Mailprogramm öffnen <Icon name="out"/></button>
+  <label>Nachricht (Pflichtfeld)<textarea name="message" rows="6" required maxlength="1800"></textarea></label>
+  <label hidden>Dieses Feld bitte leer lassen<input name="website" autocomplete="off" tabindex="-1"/></label>
+  <p>Ich verwende deine Angaben, um deine Anfrage zu beantworten. <a href="/datenschutzerklaerung/#kontakt">Mehr zum Datenschutz bei Anfragen</a></p>
+  <button class="btn primary" type="submit"><span>Nachricht senden</span> <Icon name="right"/></button>
+  <p role="status" aria-live="polite" tabindex="-1" hidden></p>
+  <a class="inline" data-draft href={'mailto:'+site.entity.email} hidden>Im Mailprogramm öffnen <Icon name="out"/></a>
 </form>
+<style>
+  .contact [hidden] {display:none}
+  .contact button:disabled {opacity:.7; cursor:wait}
+  .contact [role="status"] {font-weight:700;color:var(--ink)}
+  .contact [role="status"][data-error] {color:#932b1b}
+</style>
 <script>
-  const form=document.querySelector<HTMLFormElement>('.contact');
-  form?.addEventListener('submit',event=>{
+  const form=document.querySelector<HTMLFormElement>('form.contact')!;
+  const button=form.querySelector('button')!;
+  const label=button.querySelector('span')!;
+  const status=form.querySelector<HTMLParagraphElement>('[role="status"]')!;
+  const draft=form.querySelector<HTMLAnchorElement>('[data-draft]')!;
+  const mailto=draft.href;
+  draft.addEventListener('click',()=>{
+    const fields=new FormData(form);
+    const subject=String(fields.get('subject')||'Kontakt').replace(/[\r\n]/g,' ');
+    const body=[fields.get('message'),'',fields.get('name'),fields.get('email')].join('\r\n');
+    draft.href=mailto+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  });
+  form.addEventListener('submit',async event=>{
     event.preventDefault();
+    if(button.disabled) return;
     const data=new FormData(form);
-    const subject=encodeURIComponent(String(data.get('subject')||'Kontakt').replace(/[\r\n]/g,' '));
-    const body=encodeURIComponent([data.get('message'),'',data.get('name'),data.get('email')].join('\r\n'));
-    window.location.href=form.action+'?subject='+subject+'&body='+body;
+    const controls=form.querySelectorAll<HTMLInputElement|HTMLTextAreaElement>('input,textarea');
+    button.disabled=true;
+    controls.forEach(field=>field.readOnly=true);
+    label.textContent='Wird gesendet …';
+    draft.hidden=status.hidden=true;
+    let sent=false;
+    let message='Der Versand konnte nicht bestätigt werden. Deine Eingaben sind noch da. Du kannst mir auch direkt per E-Mail schreiben.';
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),30000);
+    try {
+      const response=await fetch(form.action,{
+        method:'POST', body:data, headers:{Accept:'application/json'},
+        signal:controller.signal, mode:'same-origin', redirect:'error',
+      });
+      if(response.headers.get('content-type')?.includes('application/json')){
+        const result=await response.json();
+        sent=response.ok && result.ok===true;
+        if(sent) {
+          form.reset();
+          message='Danke! Deine Nachricht wurde versendet.';
+        } else if(!response.ok && typeof result.message==='string') {
+          message=result.message;
+        }
+      }
+    } catch {
+      // Keep the form intact when the server cannot confirm delivery.
+    } finally {
+      clearTimeout(timeout);
+      controls.forEach(field=>field.readOnly=false);
+      button.disabled=false;
+      label.textContent='Nachricht senden';
+      draft.hidden=sent;
+      status.toggleAttribute('data-error',!sent);
+      status.textContent=message;
+      status.hidden=false;
+      status.focus();
+    }
   });
 </script>
