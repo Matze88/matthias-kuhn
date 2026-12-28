@@ -492,7 +492,6 @@
   height: 100%;
   background: #fff;
   display: block;
-  width: 33.333%;
   transition: transform 0.62s var(--ease);
 }
 .film {
@@ -1233,10 +1232,10 @@ input[type='range'] {
   margin-right: 0.55rem;
 }
 @media (max-width: 34rem) {
-  .guest-author {
+  .article-byline > :is(.guest-author, a) {
     flex-basis: 100%;
   }
-  .guest-author + .byline-date::before {
+  .byline-date::before {
     content: none;
   }
 }
@@ -2826,15 +2825,39 @@ dialog::backdrop {
   margin-top: 12px;
   font-size: 14px;
 }
-.route-art {
-  width: 100%;
-  height: 100%;
-  color: var(--ice);
-  background: radial-gradient(ellipse at 60% 40%, var(--blue), #081d2e);
-  transition: transform .6s var(--ease);
+/* The night photograph is vertical. Leave room for the story on wide screens. */
+@media (min-width: 701px) {
+  .ran-photo img {
+    width: 73%;
+    margin-left: auto;
+    object-position: center 29%;
+    mask-image: linear-gradient(90deg, transparent, black 36%);
+  }
+  #start[data-feature='ran'] .place {
+    top: 28%;
+    right: 2%;
+  }
 }
-.picture:hover .route-art {
-  transform: scale(1.035);
+@media (min-width: 701px) and (max-width: 940px) {
+  .ran-photo img {
+    width: 65%;
+  }
+  #start[data-feature='ran'] .hero-title {
+    font-size: 7.3vw;
+  }
+}
+@media (max-width: 700px) {
+  .ran-photo img {
+    object-position: 55% 40%;
+    mask-image: linear-gradient(180deg, black 28%, #0005 72%, #0009);
+  }
+  #start[data-feature='ran'] .eyebrow {
+    letter-spacing: .12em;
+    gap: 8px;
+  }
+}
+.tour[data-tour="springclassics"] .picture img {
+  object-position: center 63%;
 }
 #download:disabled {
   opacity: 0.5;

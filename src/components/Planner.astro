@@ -3,7 +3,7 @@ import Icon from './Icon.astro';
 import { tours } from '../data/tours.js';
 interface Props { standalone?: boolean; path: (id:string)=>string }
 const { standalone=false, path }=Astro.props;
-const reports = Object.fromEntries(tours.map(t => [t.id, t.standalone ? '/tourenrechner/?tour='+t.id : path(t.id)]));
+const reports = Object.fromEntries(tours.map(t => [t.id, path(t.id)]));
 
 ---
 <section id="rechner" class:list={{'planner-page':standalone}} data-reports={JSON.stringify(reports)}>

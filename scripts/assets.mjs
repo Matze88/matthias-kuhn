@@ -45,7 +45,9 @@ for (const bundle of readdirSync('media')
     write(join('public/fotos', name), Buffer.from(data));
   }
 }
-if (packed.size !== 1378) throw Error('Incomplete media archive');
+const photoIds = Object.keys(JSON.parse(readFileSync('src/content/photos.json', 'utf8')));
+if (packed.size !== 2 * photoIds.length || photoIds.some(id => !packed.has(id+'.webp') || !packed.has(id+'-s.webp')))
+  throw Error('Incomplete media archive');
 
 // Generate lightweight derivatives locally. Keep the originals for the lightbox.
 const previews = join(output, 'preview');

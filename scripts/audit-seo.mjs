@@ -17,7 +17,7 @@ const localPath = url => {
 };
 const robotRules = read('robots.txt');
 assert.ok(robotRules.includes('Sitemap: ' + site.url + '/sitemap-index.xml'));
-for (const path of ['journal/', 'tourenrechner/', 'about/']) {
+for (const path of ['journal/', 'tourenrechner/', 'about/', 'touren/fsf-munich-spring-classic/']) {
   assert.ok(llms.includes('(' + site.url + '/' + path + ')'));
   assert.ok(sitemap.includes('<loc>' + site.url + '/' + path + '</loc>'));
 }
@@ -72,4 +72,4 @@ for (const file of readdirSync('dist',{recursive:true}).filter(f=>f.endsWith('.h
     if (!post.noindex) assert.equal(dates.get(site.url + path), Date.parse(article.dateModified), path);
   }
 }
-console.log('SEO verified for ' + titles.size + ' indexable pages, ' + dates.size + ' post dates and llms.txt.');
+console.log('SEO verified for ' + titles.size + ' indexable pages, ' + dates.size + ' content dates and llms.txt.');

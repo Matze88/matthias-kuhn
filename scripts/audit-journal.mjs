@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { parse, parseFragment } from 'parse5';
 import { siteConfig } from '../src/config/site.mjs';
-import { collections, tours } from '../src/data/tours.js';
+import { collections, tours, slides } from '../src/data/tours.js';
 import { lookup, prepareIndex } from '../src/scripts/search.js';
 
 const read = (file) => readFileSync(file, 'utf8');
@@ -38,7 +38,7 @@ const profiles = parseJSON('src/data/profiles.json');
 assert.ok(profiles.muenchen && profiles['wp-5966'], 'Expected both RC Reutte tours');
 for (const [id, lines] of Object.entries(profiles)) {
   const tour = tours.find((t) => t.id === id);
-  assert.ok(tour && (tour.standalone || posts.some((post) => post.id === id)), 'Unknown tour ' + id);
+  assert.ok(tour && docs.some((entry) => entry.id === id), 'Unknown tour ' + id);
   assert.ok(Array.isArray(lines) && lines.length > 0);
   let progress = 0;
   for (const line of lines) {
@@ -70,10 +70,13 @@ function normalized(node) {
 assert.equal(sourceKeys.size, 237, 'Expected 237 retained WordPress entries');
 assert.equal(posts.filter((e) => e.wpId).length, 227);
 assert.equal(byPath.size, docs.length, 'Duplicate URLs');
-assert.deepEqual(search.map((s) => s.url).sort(), posts.map((e) => e.path).sort(), 'Incomplete search index');
+const searchable = docs.filter(e => e.kind === 'post' || tours.some(t=>t.id===e.id));
+assert.deepEqual(search.map((s) => s.url).sort(), searchable.map((e) => e.path).sort(), 'Incomplete search index');
 const index = prepareIndex(search);
 const vasa = lookup(index, '  VaSa  ');
-assert.equal(lookup(index, '').length, posts.length);
+assert.equal(lookup(index, '').length, searchable.length);
+assert.equal(lookup(index, 'Munich Spring Classic', 'Rennrad')[0].id,'springclassics');
+assert.equal(lookup(index, 'Langlauflehrer Seefeld', 'Langlauf')[0].id,'nordic-opening');
 assert.ok(vasa.length >= 40, 'Missing full-text matches for vasa');
 assert.match(vasa[0].title, /vasa/i);
 assert.ok(vasa.some((item) => item.url === '/2020/02/premiere-toblach-cortina/'), 'Missing body match');
@@ -163,10 +166,26 @@ for (const file of pages) {
   const doc = parse(html);
   const nodes = [...walk(doc)];
   if (path === '/') {
-    const credits = JSON.parse(get(nodes.find(n=>get(n,'data-credits')), 'data-credits'));
-    for (const [key] of collections.pitz) assert.match(credits[key], /Tourismusverband Pitztal/);
-    assert.match(credits.finish, /Severin Wegener/);
-    for (const key of ['start','snow']) assert.match(credits[key], /Chris Riefenberg/);
+    const albums = nodes.filter(n=>get(n,'data-album')).map(n=>JSON.parse(get(n,'data-album')));
+    assert.equal(albums.length, slides.length);
+    assert.equal(nodes.filter(n=>get(n,'class')?.split(' ').includes('frame')).length, slides.length);
+    for (const [i, slide] of slides.entries()) {
+      const album = albums[i];
+      assert.ok(album.length && nodes.some(n=>get(n,'href') === byId.get(slide.id).path),slide.id);
+      for (const item of album) {
+        assert.ok(item.alt && existsSync('dist'+item.src) && existsSync('dist'+item.thumb),item.src);
+        if (slide.id === 'pitz') {
+          assert.match(item.caption, /Tourismusverband Pitztal/);
+          if (/finish/.test(item.src)) assert.match(item.caption, /Severin Wegener/);
+          if (/start|snow/.test(item.src)) assert.match(item.caption, /Chris Riefenberg/);
+        }
+        if (slide.id === 'ran') {
+          const key = item.src.match(/^\/fotos\/(\d+)\.webp$/)[1];
+          assert.equal(item.alt,photos[key].alt);
+          assert.equal(item.caption,photos[key].caption);
+        }
+      }
+    }
   }
   const ids = new Set();
   idsByPage.set(path, ids);

@@ -6,7 +6,7 @@ import { lastModified } from './src/lib/dates.mjs';
 import { siteConfig } from './src/config/site.mjs';
 
 const content = JSON.parse(readFileSync('src/content/journal.json', 'utf8'));
-const modified = new Map(content.filter(e => e.kind === 'post').map(e => [e.path, lastModified(e)]));
+const modified = new Map(content.filter(e => e.kind === 'post' || e.path.startsWith('/touren/')).map(e => [e.path, lastModified(e)]));
 const excluded = new Set([...siteConfig.indexing.excludeFromSitemap, ...content.filter(e => e.noindex).map(e => e.path)]);
 
 export default defineConfig({

@@ -16,7 +16,7 @@ export function prepareIndex(rows) {
   return rows.map((s) => {
     const t = tourBy(s.id);
     const title = normalize(s.title);
-    const metadata = [s.keywords, s.cat, s.date, s.desc, t?.sport, t?.name, t?.km, t?.tip];
+    const metadata = [s.keywords, s.cat, s.date, s.desc, t?.sport, t?.id, t?.name, t?.km, t?.tip];
     return { ...s, searchTitle: title, haystack: title + ' ' + normalize(metadata.join(' ')) };
   });
 }

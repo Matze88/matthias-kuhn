@@ -1,35 +1,42 @@
 import { $, $$, appear, swipe, watch } from './ui.js';
 import { I } from '../data/icons.js';
-import { picture, preview, collections, slides } from '../data/tours.js';
+import { slides } from '../data/tours.js';
 import { gallery } from './gallery.js';
 import { chooseRoute } from './planner.js';
 
-const pitzCredits = JSON.parse($('.film').dataset.credits);
+const features = $$('.feature');
+const albums = features.map(el => JSON.parse(el.dataset.album));
 let active = 0;
 function feature(n) {
   active = (n + slides.length) % slides.length;
   const f = slides[active];
+  const album = albums[active];
   $$('.frame').forEach((el, i) => {
     const template = $('template', el);
     if (i === active && template) template.replaceWith(template.content);
     el.classList.toggle('active', i === active);
   });
-  $$('.feature').forEach((el, i) => (el.hidden = i !== active));
+  features.forEach((el, i) => (el.hidden = i !== active));
   $('.place span').textContent = f.note;
   $('.place').setAttribute('aria-label', f.note + ' – Bilder der Tour ansehen');
   appear($('.place span'));
-  $('.counter strong').textContent = '0' + (active + 1);
+  $('.counter strong').textContent = String(active + 1).padStart(2, '0');
   $('.counter b').style.transform = 'translateX(' + active * 100 + '%)';
+  const count = album.length + (album.length === 1 ? ' Foto' : ' Fotos');
+  $('.film-count').textContent = count;
+  $('.film').setAttribute('aria-label', count + ' – Bildergalerie öffnen');
   $('.film-stack').replaceChildren(
-    ...collections[f.id].slice(1, 4).map(([k]) => {
+    ...album.slice(1, 4).map(({thumb}) => {
       const img = new Image(53, 39);
       img.alt = '';
-      img.src = preview(k, 120);
+      img.src = thumb;
       return img;
     }),
   );
   $('#start').dataset.feature = f.id;
-  $('#feature-credit').hidden = f.id !== 'pitz';
+  const credit = $('#feature-credit');
+  credit.textContent = f.credit || album[0].caption;
+  credit.hidden = !credit.textContent;
 }
 $('#prev').onclick = () => feature(active - 1);
 $('#next').onclick = () => feature(active + 1);
@@ -44,11 +51,7 @@ $('.place').onclick = $('.film').onclick = () => {
   const f = slides[active];
   gallery(
     f.title + ' ' + (f.prefix ? f.prefix + ' ' : '') + f.word,
-    collections[f.id].map(([key, alt]) => ({
-      src: picture(key), thumb: preview(key, 120),
-      alt,
-      caption: f.id === 'pitz' ? pitzCredits[key] : '',
-    })),
+    albums[active],
   );
 };
 

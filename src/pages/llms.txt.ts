@@ -2,7 +2,8 @@ import { entries } from '../lib/journal';
 import { absoluteUrl } from '../lib/seo';
 
 export async function GET() {
-  const posts = (await entries()).filter(e => e.kind === 'post' && !e.noindex);
+  const data = await entries();
+  const posts = data.filter(e => e.kind === 'post' && !e.noindex);
   const recent = posts.slice(0, 10).map(e =>
     '- [' + e.title.replace(/[\[\]\n]/g, ' ') + '](' + absoluteUrl(e.path) + ') · ' + e.topic + ', ' + e.date.slice(0,10) + (e.guestAuthor ? ' · Gastbeitrag von ' + e.guestAuthor : '')
   );
@@ -15,6 +16,7 @@ export async function GET() {
     '',
     '- [Touren und Rennen](' + absoluteUrl('/#touren') + ') mit Distanz, Sportart und persönlichen Berichten',
     '- [Tourenrechner](' + absoluteUrl('/tourenrechner/') + ') für Fahrzeit, Laufzeit, Pausen und Ankunft mit optionalem lokalem GPX-Import',
+    ...data.filter(e=>e.path.startsWith('/touren/') && !e.noindex).map(e=>'- [' + e.title + '](' + absoluteUrl(e.path) + ') · ' + e.description),
     '- [Journal](' + absoluteUrl('/journal/') + ') mit allen ' + posts.length + ' Beiträgen',
     '- [Ergebnisse](' + absoluteUrl('/about/ergebnisse/') + ') nach Saison und Wettbewerb',
     '- [Sportprojekte](' + absoluteUrl('/projekte/') + ') mit Hochwasserhilfe und Vasaloppet',
