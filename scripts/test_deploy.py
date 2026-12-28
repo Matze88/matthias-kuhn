@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import paramiko
 
-from deploy import IonosKeys, Stop, deploy
+from deploy import IonosKeys, REQUIRED, Stop, deploy
 
 
 def expect_stop(action):
@@ -24,14 +24,14 @@ def test(sftp, root):
     base = root / 'ci-pipeline'
     target = base / 'matthias-kuhn-prod'
     private = base / '.matthias-kuhn-private'
-    other = root / 'prod'
-    other.mkdir()
-    (other / 'index.html').write_text('unchanged')
     password = "test'\\$secret"
     expect_stop(lambda: deploy(sftp, dist, '1-1', password, True))
     base.mkdir()
     deploy(sftp, dist, '1-2', None)
     assert not list(base.iterdir())
+    other = base / 'prod'
+    other.mkdir()
+    (other / 'index.html').write_text('unchanged')
     target.symlink_to(other)
     expect_stop(lambda: deploy(sftp, dist, '1-3', password, True))
     target.unlink()
@@ -76,9 +76,34 @@ def test(sftp, root):
     expect_stop(lambda: deploy(sftp, dist, '2-4', password, True))
 
 
-if __name__ == '__main__':
-    expect_stop(lambda: IonosKeys().missing_host_key(None, None, paramiko.RSAKey.generate(2048)))
-    server = os.getenv('SFTP_SERVER', '/usr/lib/openssh/sftp-server')
+def test_jailed(sftp, root):
+    # The existing SFTP login maps /ci-pipeline to /. The two neighboring
+    # mk-newmedia directories must never be treated as deployment targets.
+    assert not (root / 'ci-pipeline').exists()
+    for name in ['prod', 'staging']:
+        (root / name).mkdir()
+        (root / name / 'index.html').write_text(name)
+    target = root / 'matthias-kuhn-prod'
+    target.mkdir()
+    private = root / '.matthias-kuhn-private'
+    with tempfile.TemporaryDirectory() as fixture:
+        dist = Path(fixture)
+        for name in REQUIRED:
+            file = dist / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text('fixture')
+        expect_stop(lambda: deploy(sftp, dist, '3-1', None))
+        deploy(sftp, dist, '3-2', None, jailed=True)
+        assert not private.exists() and not list(target.iterdir())
+        deploy(sftp, dist, '3-3', 'fake-password', publish=True, jailed=True)
+        assert (target / 'index.html').read_text() == 'fixture'
+        assert (private / 'contact.php').is_file()
+        assert not (root / 'ci-pipeline').exists()
+        for name in ['prod', 'staging']:
+            assert (root / name / 'index.html').read_text() == name
+
+
+def run_test(server, test_case):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
 
@@ -95,5 +120,12 @@ if __name__ == '__main__':
         with subprocess.Popen([server], stdin=remote, stdout=remote, cwd=tmp) as process:
             remote.close()
             with client, LocalSFTP(client) as sftp:
-                test(sftp, root)
+                test_case(sftp, root)
+
+
+if __name__ == '__main__':
+    expect_stop(lambda: IonosKeys().missing_host_key(None, None, paramiko.RSAKey.generate(2048)))
+    server = os.getenv('SFTP_SERVER', '/usr/lib/openssh/sftp-server')
+    run_test(server, test)
+    run_test(server, test_jailed)
     print('Local SFTP checks passed.')

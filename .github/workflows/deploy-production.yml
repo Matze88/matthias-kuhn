@@ -12,9 +12,9 @@ on:
         default: check
         required: true
       ci_pipeline_is_root:
-        description: "Nur aktivieren, wenn das SFTP-Stammverzeichnis bereits /ci-pipeline ist"
+        description: "SFTP-Stammverzeichnis ist /ci-pipeline (für den vorhandenen Zugang aktiviert lassen)"
         type: boolean
-        default: false
+        default: true
       verify_domain:
         description: "Kontaktseite auf matthias-kuhn.at prüfen (erst nach der Domainumstellung)"
         type: boolean
