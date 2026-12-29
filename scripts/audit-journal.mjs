@@ -27,6 +27,9 @@ const legalPages = new Map([
   ['/cookie-richtlinie/', ['mk-tourenjournal-favoriten-v1', 'mk-skipflege-v1']],
 ]);
 const used = new Set();
+const historicalTargets = new Set(), activeTargets = new Set();
+const vasaResult = 'https://results.vasaloppet.se/2026/?content=detail&fpid=search&pid=search&idp=0000171678885900001C5456&lang=EN&event=VL_999999167888590000000301';
+let vasaResultFound = false;
 const found = new Set();
 const archive = new Set();
 const idsByPage = new Map(),
@@ -204,10 +207,25 @@ for (const file of pages) {
     if (get(n, 'data-entry')) pageBody = n;
     if (n.tagName === 'link' && get(n, 'rel') === 'canonical')
       assert.equal(get(n, 'href'), siteConfig.url + path);
+    const historicalUrl = get(n, 'data-historical-url');
+    if (historicalUrl) {
+      assert.equal(n.tagName, 'span', 'Historical reference must not be a link on ' + path);
+      assert.match(text(n), /\(historischer Verweis\)$/);
+      assert.ok(!get(n, 'href') && ![...walk(n)].some(child => child.tagName === 'a'));
+      const original = new URL(historicalUrl);
+      original.hash = '';
+      historicalTargets.add(original.href);
+    }
     if (n.tagName === 'a') {
       const href = get(n, 'href');
       assert.ok(href && !/^javascript:/i.test(href), 'Invalid href on ' + path);
       const u = new URL(href, siteConfig.url + path);
+      if (path === '/2014/03/mein-erster-vasaloppet/' && u.href === vasaResult) vasaResultFound = true;
+      if (u.origin !== siteConfig.url) {
+        const target = new URL(u);
+        target.hash = '';
+        activeTargets.add(target.href);
+      }
       if (u.origin === siteConfig.url && u.hash) hashes.set(u.pathname + u.hash, path);
       if (path === '/journal/' && byPath.get(href)?.kind === 'post') archive.add(href);
     }
@@ -270,6 +288,9 @@ for (const [target, source] of hashes) {
   const [path, id] = target.split('#');
   assert.ok(idsByPage.get(path)?.has(decodeURIComponent(id)), 'Broken target ' + target + ' on ' + source);
 }
+assert.ok(historicalTargets.size >= 18, 'Historical references missing');
+for (const target of historicalTargets) assert.ok(!activeTargets.has(target), 'Historical target still linked: ' + target);
+assert.ok(vasaResultFound, 'Updated Vasaloppet result link missing');
 assert.equal(legalPages.size, 0, 'Missing legal pages');
 assert.equal(archive.size, posts.length, 'Journal omits posts');
 assert.equal(found.size, docs.length);
