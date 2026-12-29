@@ -34,6 +34,54 @@ function validate(array $fields): ?array
     return filter_var($data['email'], FILTER_VALIDATE_EMAIL) ? $data : null;
 }
 
+// A client-side widget is never sufficient. Inspect the signed Siteverify
+// result before any mail is constructed or sent. Do not log tokens or secrets.
+function turnstileToken(array $fields): ?string
+{
+    $token = $fields['cf-turnstile-response'] ?? null;
+    return is_string($token) && $token !== '' && strlen($token) <= 2048 ? $token : null;
+}
+
+function validTurnstileResponse(array $result): bool
+{
+    return ($result['success'] ?? false) === true
+        && in_array($result['hostname'] ?? null, ['matthias-kuhn.at', 'www.matthias-kuhn.at'], true)
+        && ($result['action'] ?? null) === 'contact';
+}
+
+function verifyTurnstile(string $token, string $secret, ?callable $request = null): bool
+{
+    $request ??= static function (string $body): string {
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'header' => "Content-Type: application/x-www-form-urlencoded\r\nAccept: application/json\r\n",
+                'content' => $body,
+                'timeout' => 8,
+                'follow_location' => 0,
+            ],
+            'ssl' => ['verify_peer' => true, 'verify_peer_name' => true],
+        ]);
+        $response = @file_get_contents('https://challenges.cloudflare.com/turnstile/v0/siteverify',
+            false, $context, 0, 16384);
+        if ($response === false) {
+            throw new RuntimeException('Turnstile service unavailable');
+        }
+        return $response;
+    };
+    // The optional visitor IP is deliberately not transmitted by the server.
+    $result = json_decode($request(http_build_query(['secret' => $secret, 'response' => $token])),
+        true, 16, JSON_THROW_ON_ERROR);
+    if (!is_array($result) || !is_bool($result['success'] ?? null)) {
+        throw new RuntimeException('Invalid Turnstile response');
+    }
+    if (array_intersect(['internal-error', 'missing-input-secret', 'invalid-input-secret'],
+        is_array($result['error-codes'] ?? null) ? $result['error-codes'] : [])) {
+        throw new RuntimeException('Turnstile service unavailable or misconfigured');
+    }
+    return validTurnstileResponse($result);
+}
+
 // Keep only pseudonymous counters. One lock covers cleanup and both windows.
 function reserveSlot(string $path, string $address, string $key, int $now): int
 {
@@ -132,6 +180,10 @@ function handleRequest(): never
     if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 32768) {
         respond(413, 'Bitte kürze deine Nachricht.');
     }
+    $token = turnstileToken($_POST);
+    if ($token === null) {
+        respond(422, 'Bitte schließe die Sicherheitsprüfung ab.');
+    }
     $data = validate($_POST);
     if (!$data) {
         respond(422, 'Bitte prüfe deinen Namen, die E-Mail-Adresse, den Betreff und deine Nachricht.');
@@ -140,6 +192,7 @@ function handleRequest(): never
         $private = dirname(__DIR__, 2) . '/.matthias-kuhn-private';
         $config = require $private . '/contact.php';
         if (!is_string($config['password'] ?? null) || $config['password'] === ''
+            || !is_string($config['turnstileSecret'] ?? null) || $config['turnstileSecret'] === ''
             || strlen($config['rateKey'] ?? '') < 32) {
             throw new RuntimeException('Missing contact configuration');
         }
@@ -147,6 +200,9 @@ function handleRequest(): never
         if ($wait) {
             header('Retry-After: ' . $wait);
             respond(429, 'Zu viele Anfragen. Bitte versuche es später erneut oder schreib mir direkt per E-Mail.');
+        }
+        if (!verifyTurnstile($token, $config['turnstileSecret'])) {
+            respond(422, 'Die Sicherheitsprüfung ist fehlgeschlagen oder abgelaufen. Bitte versuche es erneut.');
         }
         if (!makeMail($data, $config['password'])->send()) {
             throw new RuntimeException('SMTP delivery failed');

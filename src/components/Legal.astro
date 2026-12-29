@@ -8,7 +8,7 @@ const imprint = path === '/impressum/';
 const privacy = path === '/datenschutzerklaerung/';
 ---
 <div class="legal">
-  <p class="overline">Stand {privacy || imprint ? '28.' : '22.'} Dezember 2026</p>
+  <p class="overline">Stand {privacy || imprint ? '29.' : '22.'} Dezember 2026</p>
   {(imprint || privacy) && <>
     <h2>{imprint ? 'Medieninhaber, Herausgeber und Diensteanbieter' : 'Wer ist verantwortlich?'}</h2>
     <address>
@@ -43,7 +43,7 @@ const privacy = path === '/datenschutzerklaerung/';
   </>}
 
   {privacy && <>
-    <p>Du kannst das Journal ohne Konto lesen. Ich verwende hier keine Analyse- oder Werbetracker. Schriften, Bilder und Skripte werden von dieser Website geladen.</p>
+    <p>Du kannst das Journal ohne Konto lesen. Ich verwende hier keine Analyse- oder Werbetracker. Schriften, Bilder und die Seitenskripte werden von dieser Website geladen. Auf der Kontaktseite wird zusätzlich Cloudflare Turnstile zur Spam-Abwehr eingebunden.</p>
 
     <h2 id="hosting">Aufruf der Website</h2>
     <p>Damit dein Browser die angeforderte Seite oder Datei erhält, verarbeitet der Webserver deine IP-Adresse und die angeforderte Adresse. Je nach Browser und Serverkonfiguration können auch Zeitpunkt, Antwortstatus, Datenmenge, Browser, Betriebssystem und die zuvor besuchte Seite in den Serverprotokollen stehen.</p>
@@ -53,6 +53,9 @@ const privacy = path === '/datenschutzerklaerung/';
     <h2 id="kontakt">Kontaktformular und E-Mail</h2>
     <p>Wenn du im <a href="/kontakt/">Kontaktformular</a> auf „Nachricht senden“ klickst, werden dein Name, deine E-Mail-Adresse, deine Nachricht und der optionale Betreff verschlüsselt an meinen Webserver übertragen. Der Server leitet die Nachricht über mein Postfach bei mk-newmedia an mich weiter. Deine E-Mail-Adresse wird für die Antwort verwendet. Die Website speichert keine Kopie deiner Nachricht in einer Datenbank.</p>
     <p>Um automatisierte Anfragen zu begrenzen, prüft der Server ein ausgeblendetes Formularfeld und zählt Versandversuche. Dafür verwendet er eine aus deiner IP-Adresse und einem geheimen Schlüssel gebildete Kennung. Der Spamfilter speichert die Kennung und die Zeitpunkte der Versuche, keine Nachrichtentexte oder IP-Adressen im Klartext. Er berücksichtigt die letzten 24 Stunden und entfernt ältere Einträge beim nächsten Prüflauf.</p>
+    <h3 id="turnstile">Cloudflare Turnstile</h3>
+    <p>Zum Schutz des Kontaktformulars vor automatisierten Anfragen setze ich Cloudflare Turnstile ein (Cloudflare, Inc., USA). Auf der Kontaktseite lädt dein Browser die Sicherheitsprüfung von Cloudflare. Dabei verarbeitet Cloudflare unter anderem IP-Adresse, Browser- und Geräteinformationen sowie technische Signale zur Erkennung von Bots. Mein Server übermittelt den Prüfnachweis und erhält das Ergebnis der Sicherheitsprüfung. Name, E-Mail-Adresse, Betreff und Nachricht werden dafür nicht an Cloudflare übermittelt.</p>
+    <p>Die Sicherheitsprüfung dient meinem berechtigten Interesse am Schutz vor Missbrauch und Spam (Art. 6 Abs. 1 lit. f DSGVO). Wenn du das Formular nicht verwenden möchtest, kannst du mir direkt per E-Mail schreiben. Informationen zur Verarbeitung durch Cloudflare, auch zu möglichen Übermittlungen in Drittländer und den dafür verwendeten Schutzmaßnahmen, findest du in den <a href="https://www.cloudflare.com/privacypolicy/">Datenschutzhinweisen von Cloudflare</a> und im <a href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/">Turnstile-Datenschutzhinweis</a>.</p>
     <p>Falls der Versand nicht klappt, kannst du deine Eingaben im eigenen Mailprogramm öffnen und die Nachricht dort selbst abschicken.</p>
     <p>Wenn du mir schreibst, verarbeite ich deine Absenderdaten, die Nachricht, den Zeitpunkt und gegebenenfalls Anhänge. IONOS verarbeitet diese Daten für die Zustellung und Speicherung. Die Kontaktaufnahme ist freiwillig. Für eine Antwort brauche ich eine erreichbare Adresse und dein Anliegen.</p>
     <p>Allgemeine Nachrichten beantworte ich aufgrund meines berechtigten Interesses am Austausch mit Leserinnen und Lesern (Art. 6 Abs. 1 lit. f DSGVO). Geht es um einen Vertrag mit dir oder um ein Angebot, das du anforderst, gilt Art. 6 Abs. 1 lit. b DSGVO.</p>
@@ -82,7 +85,7 @@ const privacy = path === '/datenschutzerklaerung/';
 
   {path === '/cookie-richtlinie/' && <>
     <h2>Was merkt sich das Tourenjournal?</h2>
-    <p>Die Website selbst setzt keine Cookies. Damit du deine Auswahl beim nächsten Besuch wiederfindest, nutzt sie für zwei Funktionen den lokalen Speicher deines Browsers (Local Storage). Die Einträge werden weder an mich übermittelt noch für Werbung oder Reichweitenmessung verwendet.</p>
+    <p>Die Website selbst setzt keine Analyse- oder Werbe-Cookies. Auf der Kontaktseite kann Cloudflare Turnstile technisch erforderliche Browserdaten und Speichermechanismen für die Sicherheitsprüfung verwenden. Mehr dazu findest du in den <a href="/datenschutzerklaerung/#turnstile">Datenschutzhinweisen zu Turnstile</a>. Damit du deine Auswahl beim nächsten Besuch wiederfindest, nutzt sie für zwei Funktionen den lokalen Speicher deines Browsers (Local Storage). Die Einträge werden weder an mich übermittelt noch für Werbung oder Reichweitenmessung verwendet.</p>
     <h2>Gemerkte Beiträge</h2>
     <p>Unter <code>mk-tourenjournal-favoriten-v1</code> speichert der Browser die Kennungen deiner gemerkten Beiträge. Öffne die Merkliste und tippe bei einem Beitrag erneut auf das Lesezeichen. Wenn du den letzten Eintrag entfernst, wird der Speicherschlüssel gelöscht.</p>
     <h2>Skipflege</h2>
