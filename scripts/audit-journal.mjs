@@ -265,6 +265,15 @@ for (const file of pages) {
     if (parent.tagName === 'a' && !get(parent, 'data-photo')) continue;
     assert.equal(alt, photos[id]?.alt, 'Outdated alt text for ' + id + ' on ' + path);
   }
+  // These migrated inline elements used to render as one glued-together word.
+  // Check the actual visible text, not the whitespace-free comparison below.
+  const readableText = text(pageBody).replace(/\s+/gu, ' ');
+  if (path === '/2018/01/pustertaler-skimarathon/')
+    assert.ok(readableText.includes('Presse: Rundschau (historischer Verweis) Bezirks Blätter'), 'Missing spacing in press links');
+  if (path === '/2019/01/dolomitenlauf-2018-abkuerzen-erlaubt/')
+    assert.ok(readableText.includes('www.thomas-steurer.at Nachtrag offizielles Ergebnis Worldloppet Platz 2:'), 'Missing spacing after link');
+  if (path === '/2013/11/neuer-rekord-im-bankdruecken/')
+    assert.ok(readableText.includes('Rekord: 100kg Mein Kraftniveau'), 'Missing spacing after emphasis');
   const rendered = normalized(pageBody);
   if (entry.id === 'wp-5086') assert.ok(rendered.includes('1LiterHOLMENKOLNaturalBikeWash'));
   if (entry.id === 'wp-1338') assert.ok(rendered.includes('4h19m27s'));
