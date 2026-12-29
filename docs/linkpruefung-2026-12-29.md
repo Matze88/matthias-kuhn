@@ -103,3 +103,10 @@ Die Zielseiten antworten und die Seitentitel passen zum historischen Verweis.
   - Seitentitel: #rideFARsolo – Matthias Kuhn – 180 – h – Rennrad-Tour – Komoot
 
 Künftige Ergebnisse stehen unter **Actions → Externe Links prüfen** in der Laufzusammenfassung und als Markdown-Artefakt bereit.
+
+
+## Redaktionelle Bereinigung
+
+Für den [Actions-Lauf 52586862577](https://github.com/Matze88/matthias-kuhn/actions/runs/52586862577) bestätigte der Betreiber 18 veraltete Ziele. Die ursprünglichen Linktexte bleiben im Beitrag erhalten und sind sichtbar als „historischer Verweis“ gekennzeichnet. Die ursprünglichen URLs werden als Datenattribut archiviert, ohne einen anklickbaren Link auszugeben. Der wöchentliche Linkcheck prüft weiterhin alle aktiven Links.
+
+Der 19. auffällige Link, das Ergebnis des Vasaloppet 2014, wurde auf die vom Betreiber bestätigte Ergebnis-URL aktualisiert. Die übrigen Ziele aus der vorstehenden Bestandsaufnahme, die im Actions-Lauf nicht beanstandet wurden, bleiben unverändert.
