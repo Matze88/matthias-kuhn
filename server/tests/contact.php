@@ -44,3 +44,32 @@ try {
     unlink($file);
 }
 echo "Contact validation, mail headers and rate limits passed.\n";
+
+$goodToken = 'test-token';
+check(turnstileToken(['cf-turnstile-response' => $goodToken]) === $goodToken, 'Turnstile token');
+foreach ([null, '', [], str_repeat('x', 2049)] as $bad) {
+    check(turnstileToken(['cf-turnstile-response' => $bad]) === null, 'invalid Turnstile token');
+}
+$success = ['success' => true, 'hostname' => 'matthias-kuhn.at', 'action' => 'contact'];
+check(verifyTurnstile($goodToken, 'test-secret', function ($body) use ($goodToken, $success) {
+    parse_str($body, $fields);
+    check($fields === ['secret' => 'test-secret', 'response' => $goodToken], 'Siteverify request');
+    return json_encode($success);
+}), 'accepted Siteverify response');
+foreach ([
+    ['success' => false, 'error-codes' => ['timeout-or-duplicate']],
+    ['success' => true, 'hostname' => 'other.example', 'action' => 'contact'],
+    ['success' => true, 'hostname' => 'matthias-kuhn.at', 'action' => 'wrong'],
+    ['success' => true],
+] as $response) {
+    check(!verifyTurnstile($goodToken, 'test-secret', fn($body) => json_encode($response)), 'rejected Siteverify response');
+}
+foreach (['invalid JSON', '{"success":false,"error-codes":["invalid-input-secret"]}'] as $response) {
+    try {
+        verifyTurnstile($goodToken, 'test-secret', fn($body) => $response);
+        throw new \LogicException('Expected verification failure');
+    } catch (\RuntimeException|\JsonException $e) {
+        // Fail closed on service, config or decoding failures.
+    }
+}
+echo "Turnstile server validation passed without network or email.\n";

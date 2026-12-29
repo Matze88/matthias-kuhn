@@ -10,23 +10,67 @@ import Icon from './Icon.astro';
   <label>Nachricht (Pflichtfeld)<textarea name="message" rows="6" required maxlength="1800"></textarea></label>
   <label hidden>Dieses Feld bitte leer lassen<input name="website" autocomplete="off" tabindex="-1"/></label>
   <p>Ich verwende deine Angaben, um deine Anfrage zu beantworten. <a href="/datenschutzerklaerung/#kontakt">Mehr zum Datenschutz bei Anfragen</a></p>
+  <div class="turnstile-check" data-turnstile data-sitekey="0x4AAAAAACx6iCDlCcbOEyTp"></div>
+  <p class="turnstile-note" data-turnstile-note role="status">Die Sicherheitsprüfung durch Cloudflare Turnstile wird geladen.</p>
+  <noscript><p>Für das Kontaktformular ist JavaScript zur Spam-Prüfung erforderlich. Du kannst mir auch direkt per E-Mail schreiben.</p></noscript>
   <button class="btn primary" type="submit"><span>Nachricht senden</span> <Icon name="right"/></button>
-  <p role="status" aria-live="polite" tabindex="-1" hidden></p>
+  <p role="status" data-submit-status aria-live="polite" tabindex="-1" hidden></p>
   <a class="inline" data-draft href={'mailto:'+site.entity.email} hidden>Im Mailprogramm öffnen <Icon name="out"/></a>
 </form>
 <style>
   .contact [hidden] {display:none}
+  .contact .turnstile-note {font-size:.875rem; font-weight:400; margin:0}
+  .contact .turnstile-check {min-width:0; max-width:100%}
   .contact button:disabled {opacity:.7; cursor:wait}
-  .contact [role="status"] {font-weight:700;color:var(--ink)}
-  .contact [role="status"][data-error] {color:#932b1b}
+  .contact [data-submit-status] {font-weight:700;color:var(--ink)}
+  .contact [data-submit-status][data-error] {color:#932b1b}
 </style>
 <script>
   const form=document.querySelector<HTMLFormElement>('form.contact')!;
   const button=form.querySelector('button')!;
   const label=button.querySelector('span')!;
-  const status=form.querySelector<HTMLParagraphElement>('[role="status"]')!;
+  const status=form.querySelector<HTMLParagraphElement>('[data-submit-status]')!;
   const draft=form.querySelector<HTMLAnchorElement>('[data-draft]')!;
   const mailto=draft.href;
+  type Turnstile = {
+    render: (node: HTMLElement, options: Record<string, unknown>) => string;
+    reset: (id: string) => void;
+  };
+  const botCheck=form.querySelector<HTMLElement>('[data-turnstile]')!;
+  const botNote=form.querySelector<HTMLParagraphElement>('[data-turnstile-note]')!;
+  const cloudflare=()=> (window as Window & { turnstile?: Turnstile }).turnstile;
+  let widget: string | undefined;
+  const showBotNote=(message:string)=>{
+    botNote.textContent=message;
+    botNote.hidden=false;
+  };
+  const unavailable='Die Sicherheitsprüfung ist nicht verfügbar. Bitte lade die Seite neu oder schreib mir direkt per E-Mail.';
+  // Load the provider only on the contact page; no third-party challenge on journal pages.
+  const challenge=document.createElement('script');
+  challenge.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  challenge.async=true;
+  challenge.addEventListener('error',()=>showBotNote(unavailable));
+  challenge.addEventListener('load',()=>{
+    try {
+      const api=cloudflare();
+      if(!api) throw new Error('Turnstile unavailable');
+      widget=api.render(botCheck,{
+        sitekey:botCheck.dataset.sitekey,
+        action:'contact',
+        theme:'auto',
+        language:'de',
+        size:botCheck.clientWidth<300?'compact':'flexible',
+        appearance:'interaction-only',
+        callback:()=>{botNote.hidden=true;},
+        'error-callback':()=>{showBotNote(unavailable);},
+        'expired-callback':()=>{showBotNote('Die Sicherheitsprüfung wird erneuert.');},
+        'timeout-callback':()=>{showBotNote('Bitte schließe die Sicherheitsprüfung ab.');},
+        'refresh-expired':'auto',
+        'refresh-timeout':'auto',
+      });
+    } catch {showBotNote(unavailable);}
+  });
+  document.head.append(challenge);
   draft.addEventListener('click',()=>{
     const fields=new FormData(form);
     const subject=String(fields.get('subject')||'Kontakt').replace(/[\r\n]/g,' ');
@@ -37,6 +81,14 @@ import Icon from './Icon.astro';
     event.preventDefault();
     if(button.disabled) return;
     const data=new FormData(form);
+    if(!data.get('cf-turnstile-response')) {
+      status.dataset.error='';
+      status.textContent='Bitte warte auf die Sicherheitsprüfung oder schließe sie ab. Du kannst mir auch direkt per E-Mail schreiben.';
+      status.hidden=false;
+      draft.hidden=false;
+      status.focus();
+      return;
+    }
     const controls=form.querySelectorAll<HTMLInputElement|HTMLTextAreaElement>('input,textarea');
     button.disabled=true;
     controls.forEach(field=>field.readOnly=true);
@@ -65,6 +117,12 @@ import Icon from './Icon.astro';
       // Keep the form intact when the server cannot confirm delivery.
     } finally {
       clearTimeout(timeout);
+      if(widget!==undefined) {
+        try {
+          showBotNote('Die Sicherheitsprüfung wird erneuert.');
+          cloudflare()?.reset(widget);
+        } catch {showBotNote(unavailable);}
+      }
       controls.forEach(field=>field.readOnly=false);
       button.disabled=false;
       label.textContent='Nachricht senden';

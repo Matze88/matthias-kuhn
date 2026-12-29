@@ -1,0 +1,45 @@
+name: Externe Links prüfen
+
+on:
+  schedule:
+    - cron: '17 7 * * 1'
+      timezone: Europe/Vienna
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: external-links-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - name: Linkprüfung testen
+        run: node --test scripts/check-external.test.mjs
+      - name: Website bauen
+        run: npm run build
+      - name: Externe Links prüfen
+        env:
+          LINK_REPORT_PATH: ${{ runner.temp }}/link-report.md
+        run: npm run check:links
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: link-report
+          path: ${{ runner.temp }}/link-report.md
+          retention-days: 30
+          if-no-files-found: warn

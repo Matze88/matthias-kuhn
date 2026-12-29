@@ -11,6 +11,8 @@ import sys
 
 import paramiko
 
+from deploy_files import prepare, activate_delta
+
 # IONOS Webhosting, see the provider link in DEPLOYMENT.md.
 HOST_KEYS = {
     'J4oM+B2g7zZWAI3DolXR1e4vdIMrGO301kEN14/slsQ',
@@ -67,18 +69,28 @@ def inspect_target(sftp, target):
     return True
 
 
-def upload(sftp, dist, stage):
-    sftp.mkdir(stage, 0o755)
-    for path in sorted(dist.rglob('*')):
-        remote = stage + '/' + path.relative_to(dist).as_posix()
-        if path.is_dir():
-            sftp.mkdir(remote, 0o755)
-        else:
-            sftp.put(str(path), remote, confirm=True)
-    write_new(sftp, stage + MARKER, SITE)
+def inspect_parent_robots(sftp, root):
+    # Only summarize matching directives. Never put hosting configuration
+    # or other sites' settings in the public Actions log.
+    path = root + '/.htaccess'
+    try:
+        attr = sftp.lstat(path)
+        if not stat.S_ISREG(attr.st_mode) or attr.st_size > 256 * 1024:
+            print('Übergeordnete .htaccess: Dateityp/Größe manuell prüfen.', flush=True)
+            return
+        with sftp.open(path, 'rb') as stream:
+            lines = stream.read().decode('utf-8', errors='replace').splitlines()
+        found = any(re.search(r'X-Robots-Tag', line, re.I) and re.search(r'\b(?:noindex|nofollow|noarchive)\b', line, re.I)
+                    for line in lines if not line.lstrip().startswith('#'))
+        print('Übergeordnete .htaccess: ' + ('Robots-Sperre gefunden (Geltungsbereich prüfen).' if found
+                                            else 'Keine direkte Robots-Sperre gefunden.'), flush=True)
+    except FileNotFoundError:
+        print('Übergeordnete .htaccess: nicht vorhanden.', flush=True)
+    except OSError:
+        print('Übergeordnete .htaccess: nicht lesbar; bei Bedarf bei IONOS prüfen.', flush=True)
 
 
-def deploy(sftp, dist, run, password, publish=False, jailed=False):
+def deploy(sftp, dist, run, password, publish=False, jailed=False, turnstile=None):
     if not re.fullmatch(r'[0-9]+-[0-9]+', run):
         raise Stop('Ungültige Laufnummer.')
     if dist.is_symlink() or any(not (dist / name).is_file() for name in REQUIRED):
@@ -102,22 +114,27 @@ def deploy(sftp, dist, run, password, publish=False, jailed=False):
         exists(sftp, config, stat.S_ISREG)
         exists(sftp, private + '/requests.json', stat.S_ISREG)
     if not publish:
+        inspect_parent_robots(sftp, root)
         print('SFTP-Ziel geprüft. Keine Dateien oder Einstellungen geändert.')
         return
     if not password or '\n' in password or '\r' in password:
         raise Stop('PROD_SMTP_PASSWORD fehlt oder enthält Zeilenumbrüche.')
+    if not turnstile or '\n' in turnstile or '\r' in turnstile:
+        raise Stop('PROD_TURNSTILE_SECRET fehlt oder enthält Zeilenumbrüche.')
     if not prepared:
         sftp.mkdir(private, 0o700)
     sftp.chmod(private, 0o700)
     if not exists(sftp, private + '/.htaccess', stat.S_ISREG):
         write_new(sftp, private + '/.htaccess', b'Require all denied\n')
     print('Lade den Build in ein separates Verzeichnis.', flush=True)
-    upload(sftp, dist, stage)
+    plan = prepare(sftp, dist, stage, target, present)
+    write_new(sftp, stage + MARKER, SITE)
     if inspect_target(sftp, target) != present:
         raise Stop('Ziel während des Uploads verändert.')
     # No credentials are placed in dist, in the artifact or in the web root.
     secret = password.replace('\\', '\\\\').replace("'", "\\'")
-    content = f"<?php\nreturn ['password' => '{secret}', 'rateKey' => '{secrets.token_hex(32)}'];\n"
+    turnstile_secret = turnstile.replace('\\', '\\\\').replace("'", "\\'")
+    content = f"<?php\nreturn ['password' => '{secret}', 'rateKey' => '{secrets.token_hex(32)}', 'turnstileSecret' => '{turnstile_secret}'];\n"
     pending = config + '-' + run
     write_new(sftp, pending, content.encode())
     sftp.chmod(pending, 0o600)
@@ -127,6 +144,10 @@ def deploy(sftp, dist, run, password, publish=False, jailed=False):
         sftp.rename(pending, config)
 
     print('Aktiviere den geprüften Build.', flush=True)
+    if not plan['atomic']:
+        activate_delta(sftp, target, stage, previous, plan)
+        print('Veröffentlicht (Differenz-Aktivierung). Laufnummer ' + run)
+        return
     if present:
         sftp.rename(target, previous)
     moved = False
@@ -164,7 +185,7 @@ def main():
         with client.open_sftp() as sftp:
             sftp.get_channel().settimeout(90)
             deploy(sftp, Path('dist'), run, os.getenv('PROD_SMTP_PASSWORD'),
-                   args.publish, args.ci_pipeline_is_root)
+                   args.publish, args.ci_pipeline_is_root, os.getenv('PROD_TURNSTILE_SECRET'))
 
 
 if __name__ == '__main__':
@@ -174,5 +195,5 @@ if __name__ == '__main__':
         sys.exit(str(exc))
     except paramiko.AuthenticationException:
         sys.exit('SFTP-Anmeldung fehlgeschlagen.')
-    except (OSError, paramiko.SSHException, EOFError) as exc:
+    except (OSError, paramiko.SSHException, EOFError, ValueError) as exc:
         sys.exit(f'SFTP-Fehler ({type(exc).__name__}). Zugang, Pfade, Rechte und Speicherplatz prüfen.')

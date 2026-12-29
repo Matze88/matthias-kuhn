@@ -16,7 +16,7 @@ on:
         type: boolean
         default: true
       verify_domain:
-        description: "Kontaktseite auf matthias-kuhn.at prüfen (erst nach der Domainumstellung)"
+        description: "Auch bei check die komplette Live-Website prüfen (publish prüft immer)"
         type: boolean
         default: false
 
@@ -48,7 +48,7 @@ jobs:
       - name: Abhängigkeiten installieren
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends python3-paramiko openssh-sftp-server
+          sudo apt-get install -y --no-install-recommends python3-paramiko openssh-sftp-server apache2-bin
           npm install --global npm@12.2.3
           npm ci
           composer --working-dir=server validate --strict
@@ -62,7 +62,9 @@ jobs:
           npm run verify
           php -l dist/api/contact.php
           php server/tests/contact.php
+          node --test scripts/check-external.test.mjs
           /usr/bin/python3 scripts/test_deploy.py
+          /usr/bin/python3 scripts/test_headers.py
       - name: Geprüften Build mit .htaccess verpacken
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         run: tar -czf "$RUNNER_TEMP/site.tar.gz" dist
@@ -104,6 +106,7 @@ jobs:
           PROD_SFTP_HOST: ${{ secrets.PROD_SFTP_HOST }}
           PROD_SFTP_USER: ${{ secrets.PROD_SFTP_USER }}
           PROD_SFTP_PASSWORD: ${{ secrets.PROD_SFTP_PASSWORD }}
+          PROD_TURNSTILE_SECRET: ${{ inputs.mode == 'publish' && secrets.PROD_TURNSTILE_SECRET || '' }}
           PROD_SMTP_PASSWORD: ${{ inputs.mode == 'publish' && secrets.PROD_SMTP_PASSWORD || '' }}
           PUBLISH: ${{ inputs.mode == 'publish' }}
           JAILED: ${{ inputs.ci_pipeline_is_root }}
@@ -112,11 +115,20 @@ jobs:
           if [[ "$PUBLISH" == true ]]; then args+=(--publish); fi
           if [[ "$JAILED" == true ]]; then args+=(--ci-pipeline-is-root); fi
           /usr/bin/python3 scripts/deploy.py "${args[@]}"
-      - name: Live-Kontaktseite ohne E-Mail-Versand prüfen
-        if: inputs.verify_domain
+      - name: Live-Indexierung, HSTS und Kontakt ohne Mailversand prüfen
+        if: inputs.mode == 'publish' || inputs.verify_domain
         run: |
           curl -fsS --max-time 20 https://matthias-kuhn.at/kontakt/ -o "$RUNNER_TEMP/form.html"
           grep -q 'action="/api/contact.php"' "$RUNNER_TEMP/form.html"
+          if [[ "${{ inputs.mode }}" == publish ]]; then
+            grep -q '0x4AAAAAACx6iCDlCcbOEyTp' "$RUNNER_TEMP/form.html"
+            # Missing token must be rejected before form validation. The empty name
+            # also prevents sending a mail if a stale endpoint is still active.
+            code=$(curl -sS --max-time 20 -H 'Accept: application/json' --data 'name=&email=invalid&message=' -o "$RUNNER_TEMP/turnstile.json" -w '%{http_code}' https://matthias-kuhn.at/api/contact.php)
+            test "$code" = 422
+            grep -q 'Sicherheitsprüfung' "$RUNNER_TEMP/turnstile.json"
+          fi
           code=$(curl -sS --max-time 20 -H 'Accept: application/json' -o "$RUNNER_TEMP/api.json" -w '%{http_code}' https://matthias-kuhn.at/api/contact.php)
           test "$code" = 405
           grep -q '"ok":false' "$RUNNER_TEMP/api.json"
+          /usr/bin/python3 -u scripts/check-live.py
